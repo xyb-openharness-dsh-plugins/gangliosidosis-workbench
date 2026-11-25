@@ -1,0 +1,5 @@
+- insert:
+    - id: gangliosidosis-main
+      name: "@xyb-community/gangliosidosis-workbench"
+      config:
+        root: !!js dshHomePath('gangliosidosis')

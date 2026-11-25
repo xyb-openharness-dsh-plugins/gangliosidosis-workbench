@@ -1,0 +1,16 @@
+{
+  "packageName": "@xyb-community/gangliosidosis-workbench",
+  "title": "小苷宝 · 神经节苷脂贮积症工作台 (GM1/GM2)",
+  "repository": "https://github.com/xyb-openharness-dsh-plugins/gangliosidosis-workbench",
+  "description": "面向神经节苷脂贮积症（GM1/GM2 Gangliosidosis · 小苷宝 GanglioPal · 罕见病 #30 / 国家目录 #168）患儿家长与随访团队的本机优先工作台：GLB1/HEXA/HEXB 酶活性与基因原话、残余酶活性/Lyso-GM 生物标志物/NfL/AST/SARA 运动评分/进食脉氧/月度癫痫/体重 4 组 8 项指标与一图秀、Miglustat/Aqneursa/AAV 基因治疗与误吸肺炎防线专护",
+  "slug": "gangliosidosis",
+  "targetUsers": "GM1 与 GM2 神经节苷脂贮积症（Tay-Sachs / Sandhoff）患儿家长、青少年/迟发型患者、照护者及遗传代谢/神经随访团队",
+  "scenario": "神经节苷脂贮积症需要长期追踪残余溶酶体酶活性与 Lyso-GM1/GM2 底物标志物、运动共济与吞咽误吸风险、肌阵挛/惊吓反射性癫痫发作控制，以及底物减少/N-乙酰-L-亮氨酸/基因治疗随访",
+  "completion": "完成 4 组 8 项酶学/神经标志/吞咽呼吸/营养癫痫指标、一图秀双基线样条、GLB1/HEXA/HEXB 分型与随访记录、ClinicalTrials.gov 真实试验匹配、22 节病种百科与双门禁/视觉验收后装机交付",
+  "coreFlow": [
+    "录入 GM1（GLB1）或 GM2（HEXA Tay-Sachs / HEXB Sandhoff）分型、基因突变与残余酶活性、眼底樱桃红斑及基线吞咽/运动状态",
+    "追踪残余酶活性、Lyso-GM 标志物、NfL、SARA 运动评分（离散）、进食脉氧 SpO2 与癫痫发作次数，守护气道防误吸与靶向随访"
+  ],
+  "layoutMode": "business-first",
+  "businessWidth": 0.6
+}
