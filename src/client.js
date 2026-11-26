@@ -14,10 +14,10 @@ const isForbiddenDir = (dir) => HOME_EXACT.test(dir) || FORBIDDEN_DIR.test(dir)
 export const META = {
   title: '小苷宝 GanglioPal · 神经节苷脂贮积症 (GM1/GM2)工作台',
   panelTitle: '小苷宝 GanglioPal · 神经节苷脂贮积症 (GM1/GM2)工作台',
-  icon: '蓝',
+  icon: '苷',
   repository: 'https://github.com/xyb-openharness-dsh-plugins/gangliosidosis-workbench',
-  description: '神经节苷脂贮积症 (GM1/GM2)（BRBNS · 小苷宝 GanglioPal · 罕见病 #10 / 国家《第一批罕见病目录》#57）患者与照护者的本机优先工作台：皮肤与胃肠道静脉畸形分布及病灶组织 TEK(TIE2) 体细胞双突变原话记录、血红蛋白/铁蛋白/D-二聚体/纤维蛋白原/西罗莫司谷浓度/甘油三酯/消化道病灶数/出血评分 4 组 8 项指标与一图秀、西罗莫司/消化内镜硬化套扎/保肠外科/补铁输血与 LIC 凝血防线专护。',
-  audience: 'BRBNS（神经节苷脂贮积症 (GM1/GM2) / Bean 综合征）患儿家长与成人患者本人及授权照护者，覆盖基因检测、内镜/靶向随访到多学科长程照护',
+  description: '神经节苷脂贮积症（GM1/GM2 · 小苷宝 GanglioPal · 罕见病 #30 / 国家《第一批罕见病目录》#168）患者与照护者的本机优先工作台：GLB1/HEXA/HEXB/GM2A 酶学与基因原话、眼底樱桃红斑与头颅 MRI 结论、残余酶活性/Lyso-GM/sNfL/AST/SARA 离散评分/进食 SpO2/月度发作/体重 Z 评分 4 组 8 项指标与一图秀、N-乙酰-L-亮氨酸/麦格司他 SRT/AAV 研究/抗惊厥与气道吞咽防误吸守护。',
+  audience: 'GM1/GM2 神经节苷脂贮积症（Tay-Sachs / Sandhoff / AB 变异型 / 迟发型 LOTS）患儿家长与成人患者本人及授权照护者，覆盖酶学基因诊断、气道吞咽防误吸到多学科长程照护',
   requirements: '本机数据整理；仅回顾不解读，不做诊断、不推算分型、不推荐用药。',
   author: '小苷宝社区贡献者',
 }
@@ -35,8 +35,8 @@ const AGENT_MAX = Number(AGENT.max)
 const AGENT_STEP = Number(AGENT.step || 0.02)
 const NARROW_BELOW = 760
 const DRAWER_MAX = 520
-const WIDTH_KEY = 'brbns.agent-pane.v1'
-const DRAFT_KEY = 'brbns.agent-drafts.v1'
+const WIDTH_KEY = 'gangliosidosis.agent-pane.v1'
+const DRAFT_KEY = 'gangliosidosis.agent-drafts.v1'
 
 const clampWidth = (value) => {
   const n = Number(value)
@@ -163,8 +163,8 @@ export function buildPanel(React, layout, host) {
 
   function onboardingPrompt() {
     return [
-      '你正在协助我使用「小苷宝 GanglioPal · 神经节苷脂贮积症 (GM1/GM2)（BRBNS）工作台」。它只整理本机公开记录，不做诊断、不推算分型、不推荐用药。',
-      '里面是我自己记录的皮肤与胃肠道静脉畸形分布、病灶组织 TEK(TIE2) 体细胞双突变原话、血红蛋白/铁蛋白/D-二聚体/纤维蛋白原/西罗莫司谷浓度/甘油三酯/消化道病灶数/出血评分 4 组 8 项核心指标、西罗莫司/内镜硬化套扎/保肠外科/补铁输血与 LIC 抗凝历程及复诊问题清单。',
+      '你正在协助我使用「小苷宝 GanglioPal · 神经节苷脂贮积症 (GM1/GM2) 工作台」。它只整理本机公开记录，不做诊断、不推算分型、不推荐用药。',
+      '里面是我自己记录的 GLB1/HEXA/HEXB/GM2A 酶学与基因原话、眼底樱桃红斑与头颅 MRI 结论、残余酶活性/Lyso-GM/sNfL/AST/SARA 离散评分/进食 SpO2/月度发作/体重 Z 评分 4 组 8 项核心指标、N-乙酰-L-亮氨酸/麦格司他 SRT/抗惊厥与气道吞咽防误吸历程及复诊问题清单。',
       '请帮我把公开记录整理成复诊沟通用语；没有记录的内容请写“没有”，严禁推测或复述私密记录。',
     ].join('\n')
   }
@@ -334,12 +334,12 @@ export function buildPanel(React, layout, host) {
         if (!data || typeof data !== 'object') return
         if (!frameRef.current || event.source !== frameRef.current.contentWindow) return
         if (event.origin !== window.location.origin) return
-        if (data.type === 'brbns:open-external' && typeof data.url === 'string' && /^https:\/\//.test(data.url)) {
+        if (data.type === 'gangliosidosis:open-external' && typeof data.url === 'string' && /^https:\/\//.test(data.url)) {
           try { window.open(data.url, '_blank', 'noopener,noreferrer') } catch {}
           return
         }
-        if (data.type === 'brbns:agent-open' || data.type === 'agent-open') { void openAgent(); return }
-        if (data.type !== 'brbns:agent-draft' && data.type !== 'agent-draft') return
+        if (data.type === 'gangliosidosis:agent-open' || data.type === 'agent-open') { void openAgent(); return }
+        if (data.type !== 'gangliosidosis:agent-draft' && data.type !== 'agent-draft') return
         const prompt = typeof (data.prompt || data.text) === 'string' ? String(data.prompt || data.text).trim() : ''
         if (prompt) void deliverRef.current?.(prompt.slice(0, 8000))
       }

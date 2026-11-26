@@ -1,6 +1,6 @@
 {
   "name": "@xyb-community/gangliosidosis-workbench",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "小苷宝 · 神经节苷脂贮积症工作台 (GM1/GM2)",
   "private": true,
   "type": "module",

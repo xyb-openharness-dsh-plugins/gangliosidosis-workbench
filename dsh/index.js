@@ -23,7 +23,7 @@ export const name = PLUGIN_ID
 export const inject = ['webServer', 'connection']
 
 const HERE = dirname(fileURLToPath(import.meta.url))
-export const PUBLIC_DIR = join(HERE, '..', 'public')
+export const publicDir = join(HERE, '..', 'public')
 export const API_BASE_HOSTED = `/api/${API_PREFIX}`
 
 export function createHostHandler(ctx, workbench) {
@@ -46,7 +46,7 @@ export function createHostHandler(ctx, workbench) {
     deleteSubject: (key) => workbench.deleteSubject(key),
     addRecord: (input) => workbench.addRecord(input),
   }
-  const inner = createHandler({ apiBase: API_BASE_HOSTED, publicDir: PUBLIC_DIR, services })
+  const inner = createHandler({ apiBase: API_BASE_HOSTED, publicDir, services })
   return (req, res) => {
     if (ctx) {
       const send = (status, body) => {
@@ -109,7 +109,7 @@ function manifestVersion() {
 }
 
 export function uiReady() {
-  return existsSync(join(PUBLIC_DIR, 'index.html'))
+  return existsSync(join(publicDir, 'index.html'))
 }
 
 export const Config = Schema.object({

@@ -65,7 +65,7 @@ export class Workbench {
       this.db = openStore(this.dbFile)
       this.migrations = migrate(this.db)
       this.root = dir
-      this.db.prepare("INSERT INTO app_setting(key,value,updated_at) VALUES('data_root',?,datetime('now')) ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=excluded.updated_at").run(dir)
+      this.db.prepare("INSERT OR REPLACE INTO app_setting(key,value,updated_at) VALUES('data_root',?,datetime('now'))").run(dir)
       this.seeded = this.seedDemo ? seedDemoData(this.db) : { skipped: true, profiles: 0 }
       return this.root
     } catch (error) {
@@ -161,7 +161,7 @@ export class Workbench {
     const cands = extractObservationCandidates(source, dateHint ?? null)
     const stored = this.mineruStoreCandidates(batchRowId, cands, 'local:' + String(name || ''))
     this.db.prepare("UPDATE import_batches SET status = ? WHERE id = ? AND status = 'pending'").run(stored.length ? 'partial' : 'failed', batchRowId)
-    return { ok: true, candidates: stored, note: stored.length ? '本机抽取完成：候选进入待核对队列（in_use=0）' : '本机抽取 0 条（未检出 BRBNS 8 项核心指标）' }
+    return { ok: true, candidates: stored, note: stored.length ? '本机抽取完成：候选进入待核对队列（in_use=0）' : '本机抽取 0 条（未检出 GM1/GM2 8 项核心指标）' }
   }
 
   async mineruCloudExtract({ batchRowId, profileKey, name, bytesB64, dateHint } = {}) {
@@ -254,7 +254,7 @@ export class Workbench {
       profiles: Number(this.db.prepare('SELECT COUNT(*) c FROM subjects').get().c),
       metrics: Number(this.db.prepare('SELECT COUNT(*) c FROM metric_defs').get().c),
       labs: Number(this.db.prepare('SELECT COUNT(*) c FROM lab_results').get().c),
-      genetics: Number(this.db.prepare('SELECT COUNT(*) c FROM brbns_genetics').get().c),
+      genetics: Number(this.db.prepare('SELECT COUNT(*) c FROM ganglio_enzyme_genetics').get().c),
       hasDemo: hasDemoData(this.db),
     }
   }

@@ -1,690 +1,608 @@
-/* 虚构合成示例数据（0 患者访谈 · 0 临床审核） */
+/* 小苷宝 GanglioPal · 神经节苷脂贮积症（GM1/GM2）模拟演示数据（0 患者访谈 · 0 临床审核）
+ * 严格遵循：4 组 8 项核心指标 + A/B 双演示档案（少年型 GM1 Type IIb / 迟发型 Tay-Sachs LOTS）
+ * + 7 张专科子表完整记录 + 私密记录强隔离（isPrivate: true）。
+ */
 ;(function (global) {
   'use strict'
+
+  var TODAY = '2026-11-26'
+
+  var METRIC_DEFS = [
+    {
+      key: 'ENZYME_ACTIVITY_PCT',
+      title: '残余溶酶体酶活性（β-Gal / Hex A）',
+      category: 'enzyme_substrate',
+      unit: '%',
+      decimals: 1,
+      discrete: false,
+      isDiscrete: false,
+      changeMode: 'pct',
+      color: '#1e5a8a',
+      ctcaeTerm: null,
+      note: '白细胞/成纤维细胞测定占正常对照均值百分比；婴儿型常 <1%，晚婴/少年型 1%–5%，成人型 5%–15%（AB 变异型体外可正常）',
+    },
+    {
+      key: 'LYSO_GM_BIOMARKER',
+      title: '血浆 Lyso-GM1 / Lyso-GM2 底物',
+      category: 'enzyme_substrate',
+      unit: 'ng/mL',
+      decimals: 1,
+      discrete: false,
+      isDiscrete: false,
+      changeMode: 'pct',
+      color: '#2e74ab',
+      ctcaeTerm: null,
+      note: 'LC-MS/MS 定量溶酶体鞘糖脂贮积负荷，健康参考 <2.0 ng/mL',
+    },
+    {
+      key: 'SERUM_NFL',
+      title: '血清神经丝轻链（sNfL）',
+      category: 'neuro_axon',
+      unit: 'pg/mL',
+      decimals: 1,
+      discrete: false,
+      isDiscrete: false,
+      changeMode: 'pct',
+      color: '#6d5aa6',
+      ctcaeTerm: null,
+      note: '反映中枢/周围有髓神经轴突退行周转速率，健康儿童/青年参考 <10.0 pg/mL',
+    },
+    {
+      key: 'AST_CSF_MARK',
+      title: '天门冬氨酸氨基转移酶（AST 联动）',
+      category: 'neuro_axon',
+      unit: 'U/L',
+      decimals: 0,
+      discrete: false,
+      isDiscrete: false,
+      changeMode: 'pct',
+      color: '#b36b12',
+      ctcaeTerm: '天门冬氨酸氨基转移酶升高',
+      note: '正常 8–40 U/L；ALT 正常时的孤立性 AST 偏高（45–120 U/L）常见于本病神经肌源释放，需与药物性肝损伤鉴别',
+    },
+    {
+      key: 'SARA_MOTOR_SCORE',
+      title: 'SARA 运动共济失调评分（离散）',
+      category: 'motor_swallow',
+      unit: '分',
+      decimals: 1,
+      discrete: true,
+      isDiscrete: true,
+      changeMode: 'abs',
+      color: '#2d7d6b',
+      ctcaeTerm: '共济失调',
+      note: '0–40 分离散等级量表（越低越好），一图秀仅画离散圆点不作平滑过冲连线',
+    },
+    {
+      key: 'SWALLOW_SPO2',
+      title: '进食/静息指脉氧饱和度（SpO₂）',
+      category: 'motor_swallow',
+      unit: '%',
+      decimals: 1,
+      discrete: false,
+      isDiscrete: false,
+      changeMode: 'abs',
+      color: '#0284c7',
+      ctcaeTerm: '缺氧',
+      note: '进食时 <94% 或较餐前下降 ≥3% 警惕隐匿性误吸（Silent aspiration）；≤90% 立即停喂吸痰并急诊评估',
+    },
+    {
+      key: 'MONTHLY_SEIZURES',
+      title: '月度肌阵挛/癫痫发作次数',
+      category: 'seizure_nutrition',
+      unit: '次/月',
+      decimals: 0,
+      discrete: false,
+      isDiscrete: false,
+      changeMode: 'abs',
+      color: '#a66510',
+      ctcaeTerm: '惊厥/肌阵挛',
+      note: '记录声音惊吓反射性肌阵挛及全面/局灶发作月频次；单次 >5 分钟须按医嘱急救并呼叫 120',
+    },
+    {
+      key: 'WEIGHT_Z_SCORE',
+      title: '体重/BMI 年龄 Z 评分（营养维持）',
+      category: 'seizure_nutrition',
+      unit: 'SD',
+      decimals: 1,
+      discrete: false,
+      isDiscrete: false,
+      changeMode: 'abs',
+      color: '#4f6b82',
+      ctcaeTerm: '体重减轻',
+      note: '均衡区间 -1.0 ~ +1.0 SD；<-2.0 SD 提示显著营养不良，需评估高能量配方或经皮胃造瘘术（PEG）',
+    },
+  ]
+
+  var SECTION_TITLES = {
+    overview: '总览与状态卡',
+    metrics: '核心指标与一图秀',
+    treatments: '治疗历程与安全护栏',
+    care: '气道吞咽与专病看护',
+    trials: '临床试验匹配（离线快照）',
+    visit: '复诊问题清单与导出',
+    archive: '病历原件与文档解析',
+    settings: '本机资料目录与隐私设置',
+  }
+
+  var GROUP_TITLES = {
+    enzyme_substrate: '一、酶学缺陷与底物贮积',
+    neuro_axon: '二、轴突损伤与体液标志',
+    motor_swallow: '三、运动共济与吞咽气道',
+    seizure_nutrition: '四、惊吓癫痫与营养生长',
+  }
+
+  var profiles = [
+    {
+      id: 'demo-gm1-juvenile',
+      name: '小安（演示·少年型GM1）',
+      ageYears: 6,
+      meta: '6岁 · 少年型 GM1 (Type IIb) · GLB1 复合杂合 · β-Gal 2.6%',
+      headline: 'GLB1 复合杂合突变确诊少年型 GM1；当前规律左乙拉西坦+氯巴占控惊吓肌阵挛，N-乙酰-L-亮氨酸联合 IDDSI 增稠流食守护气道吞咽。',
+      anchorDate: '2025-11-10',
+      anchorLabel: '基因确诊与气道营养基线',
+      actionPlan: '继续左乙拉西坦 500 mg BID + 氯巴占 5 mg QN；严格执行 45° 半坐位 + IDDSI 2–3 级增稠饮品，进食时监测指脉氧 SpO₂；每 3 个月复查血清 AST/ALT 及 SARA 评分（主诊医生原话照录）。',
+      dashKeys: ['ENZYME_ACTIVITY_PCT', 'LYSO_GM_BIOMARKER', 'SARA_MOTOR_SCORE', 'SWALLOW_SPO2'],
+      sectionTitles: SECTION_TITLES,
+      metricGroupTitles: GROUP_TITLES,
+      ganglioGenetics: [
+        {
+          id: 1,
+          ganglioType: 'GM1',
+          clinicalOnsetForm: '少年型(IIb型)',
+          causalGene: 'GLB1 (3p22.3)',
+          allele1Variant: 'c.442C>T (p.Arg148Cys) [父源]',
+          allele2Variant: 'c.602G>A (p.Arg201His) [母源]',
+          zygosityNote: '复合杂合（家系三联验证反式）',
+          enzymeName: '酸性 β-半乳糖苷酶 (β-Gal)',
+          enzymeSubstrate: '4-MU-β-D-吡喃半乳糖苷',
+          enzymeValueText: '2.1 nmol/h/mg（对照 80.5）',
+          residualPct: 2.6,
+          testedOn: '2025-11-10',
+          labOrg: '儿童遗传代谢中心实验室',
+          doctorVerbatim: '外周血白细胞 β-半乳糖苷酶活性显著降低至正常对照均值 2.6%，结合 GLB1 双等位基因反式复合杂合致病突变，符合少年型 GM1 神经节苷脂贮积症（Type IIb）。',
+        },
+      ],
+      neuroAssessments: [
+        {
+          id: 1,
+          assessedOn: '2026-08-18',
+          modality: '视频吞咽造影 (VFSS)',
+          cherryRedSpot: '眼底未见典型黄斑樱桃红斑',
+          mriCerebellarThalamic: '头颅 MRI 示双侧壳核后部 T2 略高信号，轻度小脑脑沟增宽',
+          skeletalCardiacNote: '脊柱正侧位片示轻度椎体前缘鸟嘴样改变；心超未见心肌肥厚',
+          vfssSwallowNote: '饮稀水时偶见咽期启动延迟及轻度喉前庭渗漏，改用 IDDSI 2–3 级增稠液体后未见显性误吸',
+          bulbarAirwayStatus: 'IDDSI 2–3 级增稠流食 + 45° 半坐位防误吸',
+          doctorVerbatim: '建议避免平卧位喂食及直接饮用稀水，进食过程监测指脉氧，若持续下降或反复肺部感染需评估经皮胃造瘘术（PEG）。',
+          org: '康复吞咽与神经科联合门诊',
+          note: '复诊对照基线',
+        },
+      ],
+      treatments: [
+        {
+          id: 1,
+          courseKind: 'anti_seizure',
+          title: '左乙拉西坦 + 氯巴占',
+          regimenText: '左乙拉西坦口服溶液 500 mg BID + 氯巴占 5 mg QN（控制听觉惊吓肌阵挛）',
+          route: '口服',
+          startDate: '2025-12-01',
+          endDate: null,
+          sessionCount: null,
+          cycleCount: null,
+          safetyCheckNote: '已核对避免卡马西平/奥卡西平/苯妥英（防止加重肌阵挛）；注意观察痰液潴留与嗜睡',
+          statusText: '进行中',
+          org: '小儿神经内科',
+          note: '月度发作由 14 次降至 2 次',
+        },
+        {
+          id: 2,
+          courseKind: 'nall',
+          title: 'N-乙酰-L-亮氨酸 (Aqneursa)',
+          regimenText: 'N-乙酰-L-亮氨酸口服混悬颗粒 1 g BID（按体重分档）',
+          route: '口服混悬液',
+          startDate: '2026-03-15',
+          endDate: null,
+          sessionCount: null,
+          cycleCount: null,
+          safetyCheckNote: '严禁同时服用外消旋 N-乙酰-DL-亮氨酸（眩晕停），防止 D-对映体竞争 MCT1 转运体',
+          statusText: '进行中',
+          org: '遗传代谢专科',
+          note: '随访 SARA 评分与构音稳定性',
+        },
+        {
+          id: 3,
+          courseKind: 'airway_peg',
+          title: 'IDDSI 增稠 + 45° 体位护航',
+          regimenText: '液体统一调配至 IDDSI 2–3 级稠度 + 餐后半坐保持 30 分钟 + 居家吸痰机备勤',
+          route: '经口增稠',
+          startDate: '2026-08-20',
+          endDate: null,
+          sessionCount: null,
+          cycleCount: null,
+          safetyCheckNote: '进食 SpO2 <94% 或降幅 ≥3% 立即暂停喂食；严禁平卧强行灌喂稀水',
+          statusText: '维持随访中',
+          org: '康复营养门诊',
+          note: '进食脉氧恢复至 97%',
+        },
+      ],
+      swallowLogs: [
+        {
+          id: 1,
+          loggedOn: '2026-11-22',
+          iddsiLevel: 'IDDSI 3级(中稠)',
+          feedingRoute: '经口半坐位(45°)',
+          mealDurationMin: 28,
+          restingSpo2: 98,
+          feedingSpo2: 97,
+          coughChokeFlag: false,
+          suctionCount: 0,
+          note: '午餐进食平稳，无湿浊咕噜声',
+        },
+        {
+          id: 2,
+          loggedOn: '2026-08-12',
+          iddsiLevel: 'IDDSI 0级(稀水)',
+          feedingRoute: '经口半坐位(30°)',
+          mealDurationMin: 40,
+          restingSpo2: 97,
+          feedingSpo2: 92,
+          coughChokeFlag: true,
+          suctionCount: 1,
+          note: '饮稀水时短暂呛咳、脉氧一度降至 92%，随后赴院行 VFSS 并改用增稠剂',
+        },
+      ],
+      seizureLogs: [
+        {
+          id: 1,
+          occurredOn: '2026-11-18',
+          seizureType: '听觉惊吓肌阵挛',
+          acousticTriggerFlag: true,
+          durationSec: 12,
+          monthlyCountEst: 2,
+          rescueMedUsed: '未用（自行缓解）',
+          sodiumBlockerGuard: true,
+          note: '关门声诱发短暂双上肢抖动，12 秒缓解；居家保持卧室降噪',
+        },
+        {
+          id: 2,
+          occurredOn: '2025-11-25',
+          seizureType: '听觉惊吓肌阵挛',
+          acousticTriggerFlag: true,
+          durationSec: 45,
+          monthlyCountEst: 14,
+          rescueMedUsed: '未用',
+          sodiumBlockerGuard: true,
+          note: '调整左乙拉西坦+氯巴占前基线高频发作',
+        },
+      ],
+      srtNallLogs: [
+        {
+          id: 1,
+          loggedOn: '2026-11-20',
+          regimenName: 'N-乙酰-L-亮氨酸 (Aqneursa)',
+          stoolFreqPerDay: 1,
+          lowDisaccharideDiet: false,
+          tremorNeuropathyNote: '手部精细抓握较半年前平稳，无新发皮疹或明显胃肠不适',
+          dlLeucineExcludedCheck: true,
+          lotsPsychCardCheck: true,
+          note: '已核对药盒未含外消旋 DL-亮氨酸',
+        },
+      ],
+      nutritionLogs: [
+        {
+          id: 1,
+          loggedOn: '2026-11-20',
+          weightKg: 18.4,
+          heightCm: 112.5,
+          weightZScore: -1.1,
+          kcalPerDay: 1480,
+          pegTubeStatus: '经口增稠+高能量配方奶补充',
+          stomaSkinNote: '暂未置管，继续密切追踪体重 Z 评分与吞咽安全',
+          note: '较 3 个月前 -1.8 SD 稳步回升',
+        },
+      ],
+      labs: [
+        { metric: 'ENZYME_ACTIVITY_PCT', date: '2025-11-10', carePhase: '基线确诊期', value: 2.6, unit: '%', refLow: 50, refHigh: 150, method: '白细胞荧光底物法', org: '儿童遗传代谢中心', note: '确诊基线' },
+        { metric: 'ENZYME_ACTIVITY_PCT', date: '2026-06-15', carePhase: '代谢调节随访期', value: 2.7, unit: '%', refLow: 50, refHigh: 150, method: '白细胞荧光底物法', org: '儿童遗传代谢中心', note: '残余活性稳定' },
+        { metric: 'ENZYME_ACTIVITY_PCT', date: '2026-11-15', carePhase: '气道营养强化期', value: 2.6, unit: '%', refLow: 50, refHigh: 150, method: '白细胞荧光底物法', org: '儿童遗传代谢中心', note: '复查稳定' },
+
+        { metric: 'LYSO_GM_BIOMARKER', date: '2025-11-10', carePhase: '基线确诊期', value: 18.4, unit: 'ng/mL', refLow: 0, refHigh: 2.0, method: 'LC-MS/MS', org: '儿童遗传代谢中心', note: '血浆 Lyso-GM1' },
+        { metric: 'LYSO_GM_BIOMARKER', date: '2026-04-20', carePhase: '代谢调节随访期', value: 16.5, unit: 'ng/mL', refLow: 0, refHigh: 2.0, method: 'LC-MS/MS', org: '儿童遗传代谢中心', note: '随访中' },
+        { metric: 'LYSO_GM_BIOMARKER', date: '2026-08-18', carePhase: '气道营养强化期', value: 15.1, unit: 'ng/mL', refLow: 0, refHigh: 2.0, method: 'LC-MS/MS', org: '儿童遗传代谢中心', note: '轻度回落' },
+        { metric: 'LYSO_GM_BIOMARKER', date: '2026-11-15', carePhase: '气道营养强化期', value: 14.2, unit: 'ng/mL', refLow: 0, refHigh: 2.0, method: 'LC-MS/MS', org: '儿童遗传代谢中心', note: '近期复查' },
+
+        { metric: 'SERUM_NFL', date: '2025-11-10', carePhase: '基线确诊期', value: 96.0, unit: 'pg/mL', refLow: 0, refHigh: 10.0, method: 'Simoa单分子阵列', org: '儿童遗传代谢中心', note: '轴突损伤基线' },
+        { metric: 'SERUM_NFL', date: '2026-04-20', carePhase: '代谢调节随访期', value: 82.0, unit: 'pg/mL', refLow: 0, refHigh: 10.0, method: 'Simoa单分子阵列', org: '儿童遗传代谢中心', note: '随访中' },
+        { metric: 'SERUM_NFL', date: '2026-08-18', carePhase: '气道营养强化期', value: 73.5, unit: 'pg/mL', refLow: 0, refHigh: 10.0, method: 'Simoa单分子阵列', org: '儿童遗传代谢中心', note: '趋势平稳下降' },
+        { metric: 'SERUM_NFL', date: '2026-11-15', carePhase: '气道营养强化期', value: 68.0, unit: 'pg/mL', refLow: 0, refHigh: 10.0, method: 'Simoa单分子阵列', org: '儿童遗传代谢中心', note: '近期复查' },
+
+        { metric: 'AST_CSF_MARK', date: '2025-11-10', carePhase: '基线确诊期', value: 84, unit: 'U/L', refLow: 8, refHigh: 40, method: '生化酶法', org: '检验科', note: 'ALT 19 U/L 正常，孤立性 AST 升高' },
+        { metric: 'AST_CSF_MARK', date: '2026-04-20', carePhase: '代谢调节随访期', value: 79, unit: 'U/L', refLow: 8, refHigh: 40, method: '生化酶法', org: '检验科', note: 'ALT 21 U/L 正常' },
+        { metric: 'AST_CSF_MARK', date: '2026-08-18', carePhase: '气道营养强化期', value: 81, unit: 'U/L', refLow: 8, refHigh: 40, method: '生化酶法', org: '检验科', note: 'ALT 18 U/L 正常' },
+        { metric: 'AST_CSF_MARK', date: '2026-11-15', carePhase: '气道营养强化期', value: 78, unit: 'U/L', refLow: 8, refHigh: 40, method: '生化酶法', org: '检验科', note: 'ALT 20 U/L 正常' },
+
+        { metric: 'SARA_MOTOR_SCORE', date: '2025-11-10', carePhase: '基线确诊期', value: 16.0, unit: '分', refLow: 0, refHigh: 0, method: '神经科量表', org: '小儿神经门诊', note: '离散量表基线' },
+        { metric: 'SARA_MOTOR_SCORE', date: '2026-04-20', carePhase: '代谢调节随访期', value: 15.0, unit: '分', refLow: 0, refHigh: 0, method: '神经科量表', org: '小儿神经门诊', note: '步态站立改善' },
+        { metric: 'SARA_MOTOR_SCORE', date: '2026-08-18', carePhase: '气道营养强化期', value: 14.5, unit: '分', refLow: 0, refHigh: 0, method: '神经科量表', org: '小儿神经门诊', note: '复诊评估' },
+        { metric: 'SARA_MOTOR_SCORE', date: '2026-11-15', carePhase: '气道营养强化期', value: 14.0, unit: '分', refLow: 0, refHigh: 0, method: '神经科量表', org: '小儿神经门诊', note: '近期稳定' },
+
+        { metric: 'SWALLOW_SPO2', date: '2026-06-15', carePhase: '代谢调节随访期', value: 96.0, unit: '%', refLow: 95, refHigh: 100, method: '居家指脉氧', org: '家长自录', note: '静息进食' },
+        { metric: 'SWALLOW_SPO2', date: '2026-08-12', carePhase: '代谢调节随访期', value: 92.0, unit: '%', refLow: 95, refHigh: 100, method: '居家指脉氧', org: '家长自录', note: '饮稀水呛咳一过性下降' },
+        { metric: 'SWALLOW_SPO2', date: '2026-09-25', carePhase: '气道营养强化期', value: 96.5, unit: '%', refLow: 95, refHigh: 100, method: '居家指脉氧', org: '家长自录', note: '改 IDDSI 增稠后改善' },
+        { metric: 'SWALLOW_SPO2', date: '2026-11-22', carePhase: '气道营养强化期', value: 97.0, unit: '%', refLow: 95, refHigh: 100, method: '居家指脉氧', org: '家长自录', note: '进食平稳' },
+
+        { metric: 'MONTHLY_SEIZURES', date: '2025-11-25', carePhase: '基线确诊期', value: 14, unit: '次/月', refLow: 0, refHigh: 2, method: '发作日记', org: '家长自录', note: '调药前基线' },
+        { metric: 'MONTHLY_SEIZURES', date: '2026-04-20', carePhase: '代谢调节随访期', value: 5, unit: '次/月', refLow: 0, refHigh: 2, method: '发作日记', org: '家长自录', note: '惊吓反应减轻' },
+        { metric: 'MONTHLY_SEIZURES', date: '2026-08-18', carePhase: '气道营养强化期', value: 3, unit: '次/月', refLow: 0, refHigh: 2, method: '发作日记', org: '家长自录', note: '偶发' },
+        { metric: 'MONTHLY_SEIZURES', date: '2026-11-18', carePhase: '气道营养强化期', value: 2, unit: '次/月', refLow: 0, refHigh: 2, method: '发作日记', org: '家长自录', note: '控制较好' },
+
+        { metric: 'WEIGHT_Z_SCORE', date: '2025-11-10', carePhase: '基线确诊期', value: -1.4, unit: 'SD', refLow: -1.0, refHigh: 1.0, method: '营养体格测量', org: '营养门诊', note: '基线' },
+        { metric: 'WEIGHT_Z_SCORE', date: '2026-08-18', carePhase: '气道营养强化期', value: -1.8, unit: 'SD', refLow: -1.0, refHigh: 1.0, method: '营养体格测量', org: '营养门诊', note: '进食耗时偏长导致体重略降' },
+        { metric: 'WEIGHT_Z_SCORE', date: '2026-10-15', carePhase: '气道营养强化期', value: -1.3, unit: 'SD', refLow: -1.0, refHigh: 1.0, method: '营养体格测量', org: '营养门诊', note: '高能量配方加餐后回升' },
+        { metric: 'WEIGHT_Z_SCORE', date: '2026-11-20', carePhase: '气道营养强化期', value: -1.1, unit: 'SD', refLow: -1.0, refHigh: 1.0, method: '营养体格测量', org: '营养门诊', note: '稳步改善' },
+      ],
+      meds: [
+        { name: '左乙拉西坦口服溶液', schedule: '500 mg 口服 早晚各一次（BID）', sinceOn: '2025-12-01', note: '抗惊厥与肌阵挛基础用药，不可自行骤停' },
+        { name: '氯巴占片', schedule: '5 mg 口服 每晚一次（QN）', sinceOn: '2025-12-01', note: '注意观察痰液分泌增多与嗜睡' },
+        { name: 'N-乙酰-L-亮氨酸 (Aqneursa)', schedule: '1 g 口服 早晚各一次（BID）', sinceOn: '2026-03-15', note: '严禁与外消旋 N-乙酰-DL-亮氨酸（眩晕停）同服' },
+      ],
+      hospitals: [
+        { name: '示范儿童医学中心', dept: '遗传代谢科 / 小儿神经内科', contact: '住院部 6 楼多学科随访门诊' },
+        { name: '示范康复与营养中心', dept: '儿童吞咽康复与临床营养科', contact: '门诊 2 楼 VFSS 与 IDDSI 指导室' },
+      ],
+      reports: [
+        { id: 'rep-gm1-gen', title: 'GLB1 基因家系验证与白细胞 β-Gal 酶学报告', kind: '酶学与基因家系报告', date: '2025-11-10', sourceState: '原件已登记', keyFinding: 'β-Gal 残余活性 2.6%；GLB1 c.442C>T (父源) / c.602G>A (母源) 复合杂合突变' },
+        { id: 'rep-gm1-vfss', title: '视频吞咽造影 (VFSS) 与头颅 MRI 联合复诊摘要', kind: '吞咽造影与神经影像', date: '2026-08-18', sourceState: '原件已登记', keyFinding: '稀水存在轻度渗漏，改用 IDDSI 2–3 级增稠液体安全；双侧壳核后部 T2 略高信号' },
+      ],
+      docs: [
+        { name: 'GLB1家系全外显子测序原件.pdf', type: '基因报告', date: '2025-11-10', state: '已核对' },
+        { name: '2026-11血浆Lyso-GM1与sNfL复查单.pdf', type: '化验单', date: '2026-11-15', state: '已核对' },
+      ],
+      questions: [
+        { itemKind: 'question', text: '目前体重 Z 评分已回升至 -1.1 SD 且进食脉氧稳定在 97%，未来何时需要复查 VFSS 评估是否仍需长期维持 IDDSI 3 级？', sourceRef: '气道吞咽与营养守护', addedOn: '2026-11-22' },
+        { itemKind: 'question', text: '本次 AST 为 78 U/L 而 ALT 仅 20 U/L，是否仍属于本病孤立性非肝源 AST 升高，请医生结合肝功趋势综合评估当前抗惊厥方案？', sourceRef: '孤立性 AST 升高鉴别', addedOn: '2026-11-16' },
+      ],
+      feelings: [
+        { kind: 'swallow_fear', date: '2026-08-13', topic: '饮水呛咳与夜间排痰担忧', body: '昨天孩子喝水呛咳脉氧掉到 92% 时手心全是汗，换用增稠剂和半坐位后稳住了，但还是想提前了解居家吸痰机怎么备着更安心。', author: '家长', isPrivate: true },
+      ],
+      viewpoints: [
+        { scope: '照护观察', body: '家里走廊铺了静音垫并换了缓冲门吸后，孩子被关门声吓到抖动的情况明显少了很多。', author: '家长' },
+      ],
+      facts: {
+        subtype: '少年型 GM1 神经节苷脂贮积症 (Type IIb)',
+        gene: 'GLB1 (c.442C>T / c.602G>A)',
+        enzyme: 'β-Gal 2.6%',
+        airway: 'IDDSI 2–3级增稠 + 45°半坐位',
+      },
+      savedTrials: [
+        {
+          nctId: 'NCT07054515',
+          recordId: 'NCT07054515',
+          snapshotDate: '2026-11-26',
+          tierLabel: '需补充信息',
+          matchedCount: 2,
+          checkedCount: 2,
+          unknownCount: 1,
+          statusNote: '登记状态，未核实',
+          isSaved: true,
+          userTrackState: '准备问',
+          savedOn: '2026-11-24',
+          note: 'Nizubaglustat (AZ-3102) 晚婴/少年型 GM1/GM2 全球 III 期研究，复诊时向医生核对入排条件',
+        },
+      ],
+    },
+    {
+      id: 'demo-gm2-lots',
+      name: '陈青年（演示·迟发型LOTS）',
+      ageYears: 24,
+      meta: '24岁 · 迟发型 Tay-Sachs (LOTS) · HEXA 复合杂合 · Hex A 6.8%',
+      headline: 'HEXA 复合杂合突变确诊迟发型 Tay-Sachs（LOTS）；麦格司他低双糖饮食耐受平稳，配合 N-乙酰-L-亮氨酸及精神科用药安全警示卡随访。',
+      anchorDate: '2023-09-05',
+      anchorLabel: 'LOTS 确诊与共济随访起点',
+      actionPlan: '维持麦格司他 200 mg TID 联合严格低双糖/无乳糖饮食；继续 N-乙酰-L-亮氨酸与步态平衡训练；随身携带 LOTS 精神科慎用强效典型抗精神病药警示卡（主诊医生原话照录）。',
+      dashKeys: ['ENZYME_ACTIVITY_PCT', 'LYSO_GM_BIOMARKER', 'SARA_MOTOR_SCORE', 'WEIGHT_Z_SCORE'],
+      sectionTitles: SECTION_TITLES,
+      metricGroupTitles: GROUP_TITLES,
+      ganglioGenetics: [
+        {
+          id: 1,
+          ganglioType: 'GM2-Tay-Sachs',
+          clinicalOnsetForm: '成人迟发型(III型/LOTS)',
+          causalGene: 'HEXA (15q23)',
+          allele1Variant: 'c.805G>A (p.Gly269Ser)',
+          allele2Variant: 'c.1274_1277dupTATC (p.Tyr427Ilefs*5)',
+          zygosityNote: '复合杂合（迟发型经典错义+移码组合）',
+          enzymeName: '氨基己糖苷酶 A (Hex A)',
+          enzymeSubstrate: 'MUGS 硫酸化特异性底物',
+          enzymeValueText: 'Hex A 占总酶 6.8%（总 Hex 活性正常）',
+          residualPct: 6.8,
+          testedOn: '2023-09-05',
+          labOrg: '神经遗传专科实验室',
+          doctorVerbatim: '总氨基己糖苷酶正常，但 MUGS 底物测定 Hex A 同工酶占正常对照 6.8%，结合 HEXA c.805G>A / c.1274_1277dupTATC 复合杂合突变，确诊迟发型 Tay-Sachs 病（LOTS）。',
+        },
+      ],
+      neuroAssessments: [
+        {
+          id: 1,
+          assessedOn: '2026-09-10',
+          modality: '头颅MRI+MRS',
+          cherryRedSpot: '双侧黄斑樱桃红斑阴性（可见扫视眼动缓慢）',
+          mriCerebellarThalamic: '显著小脑蚓部及双侧小脑半球萎缩，大脑白质信号基本正常',
+          skeletalCardiacNote: '肌电图示慢性前角细胞神经源性损害（股四头肌受累为主）',
+          vfssSwallowNote: '构音略断续（扫描样言语），经口普食无呛咳',
+          bulbarAirwayStatus: '经口自主进食（稳态）',
+          doctorVerbatim: '小脑萎缩程度较 2024 年无显著加重，继续步态平衡康复与底物减少耐受随访。',
+          org: '成人神经遗传门诊',
+          note: '年度影像随访',
+        },
+      ],
+      treatments: [
+        {
+          id: 1,
+          courseKind: 'srt_miglustat',
+          title: '麦格司他 SRT + 低双糖饮食',
+          regimenText: '麦格司他（Miglustat）200 mg TID + 严格限制蔗糖/乳糖/麦芽糖饮食',
+          route: '口服胶囊',
+          startDate: '2024-03-01',
+          endDate: null,
+          sessionCount: null,
+          cycleCount: null,
+          safetyCheckNote: '早期曾出现肠道双糖酶抑制所致渗透性腹泻，执行低双糖食谱与分餐后大便恢复每日 1–2 次',
+          statusText: '进行中',
+          org: '神经遗传与营养联合门诊',
+          note: '体重 Z 评分稳定在 -0.7 SD',
+        },
+        {
+          id: 2,
+          courseKind: 'nall',
+          title: 'N-乙酰-L-亮氨酸 + 步态康复',
+          regimenText: 'N-乙酰-L-亮氨酸 2 g BID + 每周 3 次股四头肌抗阻与平衡训练',
+          route: '口服混悬液',
+          startDate: '2026-01-10',
+          endDate: null,
+          sessionCount: null,
+          cycleCount: null,
+          safetyCheckNote: '已核对禁同服外消旋 DL-亮氨酸；随身携带 LOTS 慎用氟哌啶醇及三环类抗抑郁药警示卡',
+          statusText: '进行中',
+          org: '成人神经内科',
+          note: 'SARA 评分近一年稳定于 11–12 分',
+        },
+      ],
+      swallowLogs: [
+        {
+          id: 1,
+          loggedOn: '2026-11-19',
+          iddsiLevel: '普食/普通饮水',
+          feedingRoute: '经口自主进食',
+          mealDurationMin: 20,
+          restingSpo2: 98,
+          feedingSpo2: 98,
+          coughChokeFlag: false,
+          suctionCount: 0,
+          note: '吞咽正常，偶有说话久后声音略偏低',
+        },
+      ],
+      seizureLogs: [
+        {
+          id: 1,
+          occurredOn: '2026-11-01',
+          seizureType: '无发作记录',
+          acousticTriggerFlag: false,
+          durationSec: 0,
+          monthlyCountEst: 0,
+          rescueMedUsed: '未用',
+          sodiumBlockerGuard: true,
+          note: '迟发型 LOTS 无惊吓肌阵挛及癫痫发作',
+        },
+      ],
+      srtNallLogs: [
+        {
+          id: 1,
+          loggedOn: '2026-11-18',
+          regimenName: '麦格司他 (Miglustat) + N-乙酰-L-亮氨酸',
+          stoolFreqPerDay: 2,
+          lowDisaccharideDiet: true,
+          tremorNeuropathyNote: '双手轻度意向性震颤与前角细胞基础一致，血小板计数 215×10^9/L 正常',
+          dlLeucineExcludedCheck: true,
+          lotsPsychCardCheck: true,
+          note: '低乳糖/低蔗糖饮食执行良好，无腹痛腹泻',
+        },
+      ],
+      nutritionLogs: [
+        {
+          id: 1,
+          loggedOn: '2026-11-18',
+          weightKg: 62.5,
+          heightCm: 175.0,
+          weightZScore: -0.7,
+          kcalPerDay: 2200,
+          pegTubeStatus: '经口自主进食',
+          stomaSkinNote: '无吞咽困难与造瘘需求',
+          note: '较 2024 年腹泻期 -1.6 SD 显著改善',
+        },
+      ],
+      labs: [
+        { metric: 'ENZYME_ACTIVITY_PCT', date: '2023-09-05', carePhase: '基线确诊期', value: 6.8, unit: '%', refLow: 50, refHigh: 150, method: 'MUGS特异性底物法', org: '神经遗传中心', note: '总 Hex 正常，Hex A 6.8%' },
+        { metric: 'ENZYME_ACTIVITY_PCT', date: '2026-09-10', carePhase: '底物减少随访期', value: 6.9, unit: '%', refLow: 50, refHigh: 150, method: 'MUGS特异性底物法', org: '神经遗传中心', note: '稳定' },
+
+        { metric: 'LYSO_GM_BIOMARKER', date: '2024-03-01', carePhase: '底物减少随访期', value: 7.6, unit: 'ng/mL', refLow: 0, refHigh: 2.0, method: 'LC-MS/MS', org: '神经遗传中心', note: '血浆 Lyso-GM2 基线' },
+        { metric: 'LYSO_GM_BIOMARKER', date: '2025-06-12', carePhase: '底物减少随访期', value: 6.2, unit: 'ng/mL', refLow: 0, refHigh: 2.0, method: 'LC-MS/MS', org: '神经遗传中心', note: 'SRT 后下降' },
+        { metric: 'LYSO_GM_BIOMARKER', date: '2026-11-12', carePhase: '代谢调节随访期', value: 5.4, unit: 'ng/mL', refLow: 0, refHigh: 2.0, method: 'LC-MS/MS', org: '神经遗传中心', note: '近期复查' },
+
+        { metric: 'SERUM_NFL', date: '2024-03-01', carePhase: '底物减少随访期', value: 34.0, unit: 'pg/mL', refLow: 0, refHigh: 10.0, method: 'Simoa单分子阵列', org: '神经遗传中心', note: '慢进展期轻度升高' },
+        { metric: 'SERUM_NFL', date: '2025-06-12', carePhase: '底物减少随访期', value: 29.5, unit: 'pg/mL', refLow: 0, refHigh: 10.0, method: 'Simoa单分子阵列', org: '神经遗传中心', note: '随访中' },
+        { metric: 'SERUM_NFL', date: '2026-11-12', carePhase: '代谢调节随访期', value: 26.0, unit: 'pg/mL', refLow: 0, refHigh: 10.0, method: 'Simoa单分子阵列', org: '神经遗传中心', note: '近期平稳' },
+
+        { metric: 'AST_CSF_MARK', date: '2024-03-01', carePhase: '底物减少随访期', value: 52, unit: 'U/L', refLow: 8, refHigh: 40, method: '生化酶法', org: '检验科', note: 'ALT 24 U/L 正常' },
+        { metric: 'AST_CSF_MARK', date: '2026-11-12', carePhase: '代谢调节随访期', value: 48, unit: 'U/L', refLow: 8, refHigh: 40, method: '生化酶法', org: '检验科', note: 'ALT 22 U/L 正常' },
+
+        { metric: 'SARA_MOTOR_SCORE', date: '2024-03-01', carePhase: '底物减少随访期', value: 12.5, unit: '分', refLow: 0, refHigh: 0, method: '神经科量表', org: '成人神经门诊', note: '离散量表基线' },
+        { metric: 'SARA_MOTOR_SCORE', date: '2025-11-10', carePhase: '底物减少随访期', value: 12.0, unit: '分', refLow: 0, refHigh: 0, method: '神经科量表', org: '成人神经门诊', note: '步态保持' },
+        { metric: 'SARA_MOTOR_SCORE', date: '2026-06-18', carePhase: '代谢调节随访期', value: 11.5, unit: '分', refLow: 0, refHigh: 0, method: '神经科量表', org: '成人神经门诊', note: '精细动作稳步改善' },
+        { metric: 'SARA_MOTOR_SCORE', date: '2026-11-12', carePhase: '代谢调节随访期', value: 11.0, unit: '分', refLow: 0, refHigh: 0, method: '神经科量表', org: '成人神经门诊', note: '近期复评' },
+
+        { metric: 'SWALLOW_SPO2', date: '2026-06-18', carePhase: '代谢调节随访期', value: 98.0, unit: '%', refLow: 95, refHigh: 100, method: '居家指脉氧', org: '本人自录', note: '正常' },
+        { metric: 'SWALLOW_SPO2', date: '2026-11-19', carePhase: '代谢调节随访期', value: 98.0, unit: '%', refLow: 95, refHigh: 100, method: '居家指脉氧', org: '本人自录', note: '正常' },
+
+        { metric: 'MONTHLY_SEIZURES', date: '2024-03-01', carePhase: '底物减少随访期', value: 0, unit: '次/月', refLow: 0, refHigh: 2, method: '发作日记', org: '本人自录', note: '无发作' },
+        { metric: 'MONTHLY_SEIZURES', date: '2026-11-12', carePhase: '代谢调节随访期', value: 0, unit: '次/月', refLow: 0, refHigh: 2, method: '发作日记', org: '本人自录', note: '无发作' },
+
+        { metric: 'WEIGHT_Z_SCORE', date: '2024-05-20', carePhase: '底物减少随访期', value: -1.6, unit: 'SD', refLow: -1.0, refHigh: 1.0, method: '营养体格测量', org: '营养门诊', note: '麦格司他初期腹泻期' },
+        { metric: 'WEIGHT_Z_SCORE', date: '2025-06-12', carePhase: '底物减少随访期', value: -0.9, unit: 'SD', refLow: -1.0, refHigh: 1.0, method: '营养体格测量', org: '营养门诊', note: '低双糖饮食调整后回升' },
+        { metric: 'WEIGHT_Z_SCORE', date: '2026-11-18', carePhase: '代谢调节随访期', value: -0.7, unit: 'SD', refLow: -1.0, refHigh: 1.0, method: '营养体格测量', org: '营养门诊', note: '体重稳定' },
+      ],
+      meds: [
+        { name: '麦格司他胶囊 (Miglustat)', schedule: '200 mg 口服 每日三次（TID）', sinceOn: '2024-03-01', note: '须配合低双糖/无乳糖饮食，每 3–6 个月查血常规血小板' },
+        { name: 'N-乙酰-L-亮氨酸 (Aqneursa)', schedule: '2 g 口服 早晚各一次（BID）', sinceOn: '2026-01-10', note: '严禁与外消旋 DL-亮氨酸同服' },
+      ],
+      hospitals: [
+        { name: '示范神经遗传医学中心', dept: '成人神经遗传与溶酶体病门诊', contact: '门诊 4 楼罕见病多学科诊室' },
+      ],
+      reports: [
+        { id: 'rep-gm2-gen', title: 'HEXA 基因突变与 MUGS 底物 Hex A 测定报告', kind: '酶学与基因家系报告', date: '2023-09-05', sourceState: '原件已登记', keyFinding: '总 Hex 正常，MUGS 底物 Hex A 占 6.8%；HEXA c.805G>A / c.1274_1277dupTATC 复合杂合' },
+        { id: 'rep-gm2-mri', title: '头颅 MRI 复查报告（小脑萎缩随访）', kind: '神经影像', date: '2026-09-10', sourceState: '原件已登记', keyFinding: '小脑蚓部及双侧半球萎缩较前相仿，无新发脑白质脱髓鞘病灶' },
+      ],
+      docs: [
+        { name: 'HEXA_MUGS酶学与基因报告.pdf', type: '基因报告', date: '2023-09-05', state: '已核对' },
+        { name: 'LOTS精神与神经科用药安全警示卡.pdf', type: '安全警示卡', date: '2026-01-10', state: '已核对' },
+      ],
+      questions: [
+        { itemKind: 'question', text: '麦格司他联合 N-乙酰-L-亮氨酸期间，血常规血小板与周围神经电生理建议多久复查一次？', sourceRef: 'SRT 与代谢调节随访', addedOn: '2026-11-18' },
+      ],
+      feelings: [
+        { kind: 'family_burden', date: '2026-11-10', topic: '工作与楼梯肌力波动感受', body: '以前一直被当成不典型 SMA 走弯路，确诊 LOTS 后心里反而踏实了，但上下楼梯还是要扶栏杆，外出时会特别注意避开可能诱发情绪波动的环境。', author: '患者本人', isPrivate: true },
+      ],
+      viewpoints: [
+        { scope: '饮食耐受', body: '把牛奶换成零乳糖配方、避开含蔗糖饮料后，麦格司他的腹泻几乎完全消失了。', author: '患者本人' },
+      ],
+      facts: {
+        subtype: '迟发型 Tay-Sachs 病 (LOTS / 慢性型 GM2)',
+        gene: 'HEXA (c.805G>A / c.1274_1277dupTATC)',
+        enzyme: 'Hex A (MUGS) 6.8%',
+        airway: '经口自主进食（稳态）',
+      },
+      savedTrials: [
+        {
+          nctId: 'NCT03759665',
+          recordId: 'NCT03759665',
+          snapshotDate: '2026-11-26',
+          tierLabel: '部分对得上',
+          matchedCount: 2,
+          checkedCount: 2,
+          unknownCount: 1,
+          statusNote: '登记状态，未核实',
+          isSaved: true,
+          userTrackState: '已归档',
+          savedOn: '2026-11-20',
+          note: 'IB1001 N-乙酰-L-亮氨酸治疗 GM2（Tay-Sachs/Sandhoff）II 期研究参考',
+        },
+      ],
+    },
+  ]
+
   global.DEMO_DATA = {
-    TODAY: '2026-11-26',
-    METRIC_GROUPS: [
-  {
-    "key": "溶酶体酶学与贮积底物",
-    "title": "溶酶体酶学与贮积底物标志物",
-    "desc": "GLB1 / HEXA / HEXB 残余酶活性与血浆/脑脊液 Lyso-GM1/GM2 鞘脂负荷追踪"
-  },
-  {
-    "key": "神经轴突损伤与肝酶",
-    "title": "神经轴突损伤与肝酶监测",
-    "desc": "血清神经丝轻链（NfL）与天门冬氨酸氨基转移酶（AST）纵向趋势对比"
-  },
-  {
-    "key": "运动共济与气道防线",
-    "title": "运动共济与吞咽气道防线",
-    "desc": "SARA 运动功能评分（离散节点，不连线）与进食/静息指脉氧 SpO₂（<92% 防误吸）"
-  },
-  {
-    "key": "癫痫控制与营养体重",
-    "title": "肌阵挛/癫痫控制与营养体重",
-    "desc": "月度惊吓肌阵挛/癫痫发作频次与体重营养维持（预防 Miglustat 腹泻或吞咽困难消瘦）"
-  }
-],
-    METRIC_DEFS: [
-  {
-    "key": "ENZYME_ACTIVITY_PCT",
-    "title": "残余溶酶体酶活性",
-    "shortTitle": "残余酶活性",
-    "unit": "%对照",
-    "category": "溶酶体酶学与贮积底物",
-    "color": "#0f766e",
-    "normal": [
-      50,
-      150
-    ],
-    "refText": "白细胞 GLB1 / HEXA / HEXB 活性；婴儿型通常 <1%–5%，晚发型常 5%–15%",
-    "note": "基因治疗或分子伴侣随访核心酶学参考指标。",
-    "discrete": false
-  },
-  {
-    "key": "LYSO_GM_BIOMARKER",
-    "title": "Lyso-GM1/GM2 标志物",
-    "shortTitle": "Lyso-GM",
-    "unit": "ng/mL",
-    "category": "溶酶体酶学与贮积底物",
-    "color": "#7c3aed",
-    "normal": [
-      0,
-      5
-    ],
-    "refText": "血浆/脑脊液脱酰基神经节苷脂标志物，越低提示底物负荷越轻",
-    "note": "底物减少或基因治疗研究常用生物标志物。",
-    "discrete": false
-  },
-  {
-    "key": "SERUM_NFL",
-    "title": "血清神经丝轻链 NfL",
-    "shortTitle": "血清 NfL",
-    "unit": "pg/mL",
-    "category": "神经轴突损伤与肝酶",
-    "color": "#c84b31",
-    "normal": [
-      0,
-      15
-    ],
-    "refText": "反映神经元轴突损伤动态变化；临床随访对比基线趋势",
-    "note": "须同一检测平台纵向比对。",
-    "discrete": false
-  },
-  {
-    "key": "AST_CSF_MARK",
-    "title": "天门冬氨酸氨基转移酶 AST",
-    "shortTitle": "血清 AST",
-    "unit": "U/L",
-    "category": "神经轴突损伤与肝酶",
-    "color": "#b45309",
-    "normal": [
-      10,
-      45
-    ],
-    "refText": "GM1/GM2 常见轻度升高（反映神经及肝脏释放），伴随用药时需监测肝功",
-    "note": "结合 ALT 排除药物性肝损伤。",
-    "discrete": false
-  },
-  {
-    "key": "SARA_MOTOR_SCORE",
-    "title": "SARA/运动功能评分",
-    "shortTitle": "SARA 评分",
-    "unit": "分",
-    "category": "运动共济与气道防线",
-    "color": "#2563eb",
-    "normal": [
-      0,
-      4
-    ],
-    "refText": "0–40 分，分值越低共济与运动功能越好（离散节点，不连线）",
-    "note": "晚发型 GM2/GM1 随访 N-乙酰-L-亮氨酸等疗效核心功能量表。",
-    "discrete": true,
-      "chartMode": "dots"
-  },
-  {
-    "key": "SWALLOW_SPO2",
-    "title": "进食/静息指脉氧 SpO₂",
-    "shortTitle": "指脉氧",
-    "unit": "%",
-    "category": "运动共济与气道防线",
-    "color": "#0891b2",
-    "normal": [
-      95,
-      100
-    ],
-    "refText": "正常 ≥95%；进食呛咳后 <92% 警示隐匿误吸性肺炎风险",
-    "note": "吞咽障碍与气道分泌物管理第一防线。",
-    "discrete": false
-  },
-  {
-    "key": "MONTHLY_SEIZURES",
-    "title": "月度肌阵挛/癫痫次数",
-    "shortTitle": "月发作数",
-    "unit": "次/月",
-    "category": "癫痫控制与营养体重",
-    "color": "#4f46e5",
-    "normal": [
-      0,
-      2
-    ],
-    "refText": "记录惊吓反射性肌阵挛及全面性发作月度频次，评估抗癫痫方案",
-    "note": "声光刺激易诱发惊吓肌阵挛。",
-    "discrete": false
-  },
-  {
-    "key": "WEIGHT_Z_SCORE",
-    "title": "体重维持",
-    "shortTitle": "体重",
-    "unit": "kg",
-    "category": "癫痫控制与营养体重",
-    "color": "#059669",
-    "normal": [
-      10,
-      65
-    ],
-    "refText": "追踪营养状态，预防 Miglustat 腹泻或吞咽困难所致体重下降",
-    "note": "必要时经营养科评估胃造瘘（PEG）支持。",
-    "discrete": false
-  }
-],
-    DEFAULT_SEL: ["LYSO_GM_BIOMARKER","SERUM_NFL","SWALLOW_SPO2","SARA_MOTOR_SCORE"],
-    profiles: [
-  {
-    "id": "demo-gm2-juvenile",
-    "name": "小禾（9岁 · 演示）",
-    "tag": "GM2 Tay-Sachs 晚发型 · HEXA",
-    "headline": "9 岁晚发型 GM2 神经节苷脂贮积症（HEXA 复合杂合）· N-乙酰-L-亮氨酸随访 16 周",
-    "anchorLabel": "距靶向治疗启动",
-    "anchorDate": "2026-08-01",
-    "actionPlan": "1) 进食时保持 45° 坐姿防呛咳误吸；2) 每日监测进食前后指脉氧 SpO₂；3) 每 8 周复查 SARA 运动评分与肝肾功能。",
-    "labs": [
-      {
-        "metricKey": "ENZYME_ACTIVITY_PCT",
-        "date": "2026-08-01",
-        "value": 7.2,
-        "unit": "%对照",
-        "carePhase": "基线酶学",
-        "org": "遗传代谢中心"
-      },
-      {
-        "metricKey": "LYSO_GM_BIOMARKER",
-        "date": "2026-08-01",
-        "value": 48.5,
-        "unit": "ng/mL",
-        "carePhase": "基线",
-        "org": "质谱实验室"
-      },
-      {
-        "metricKey": "LYSO_GM_BIOMARKER",
-        "date": "2026-10-01",
-        "value": 36.2,
-        "unit": "ng/mL",
-        "carePhase": "治疗 8 周",
-        "org": "质谱实验室"
-      },
-      {
-        "metricKey": "LYSO_GM_BIOMARKER",
-        "date": "2026-11-20",
-        "value": 31.4,
-        "unit": "ng/mL",
-        "carePhase": "治疗 16 周",
-        "org": "质谱实验室"
-      },
-      {
-        "metricKey": "SERUM_NFL",
-        "date": "2026-08-01",
-        "value": 32,
-        "unit": "pg/mL",
-        "carePhase": "基线",
-        "org": "神经检验"
-      },
-      {
-        "metricKey": "SERUM_NFL",
-        "date": "2026-11-20",
-        "value": 24.5,
-        "unit": "pg/mL",
-        "carePhase": "随访",
-        "org": "神经检验"
-      },
-      {
-        "metricKey": "SARA_MOTOR_SCORE",
-        "date": "2026-08-01",
-        "value": 16.5,
-        "unit": "分",
-        "carePhase": "基线",
-        "org": "神经康复"
-      },
-      {
-        "metricKey": "SARA_MOTOR_SCORE",
-        "date": "2026-11-20",
-        "value": 13,
-        "unit": "分",
-        "carePhase": "改善",
-        "org": "神经康复"
-      },
-      {
-        "metricKey": "SWALLOW_SPO2",
-        "date": "2026-08-01",
-        "value": 96,
-        "unit": "%",
-        "carePhase": "基线",
-        "org": "居家护理"
-      },
-      {
-        "metricKey": "SWALLOW_SPO2",
-        "date": "2026-11-20",
-        "value": 98,
-        "unit": "%",
-        "carePhase": "稳定",
-        "org": "居家护理"
-      },
-      {
-        "metricKey": "MONTHLY_SEIZURES",
-        "date": "2026-08-01",
-        "value": 5,
-        "unit": "次/月",
-        "carePhase": "基线",
-        "org": "日记"
-      },
-      {
-        "metricKey": "MONTHLY_SEIZURES",
-        "date": "2026-11-20",
-        "value": 1,
-        "unit": "次/月",
-        "carePhase": "平稳",
-        "org": "日记"
-      }
-    ],
-    "feelings": [{ "date": "2026-11-20", "kind": "feel", "topic": "随访日记", "body": "私密情绪与护理日记示例（仅本机可见）", "author": "家属", "private": true }],
-      "treatments": [
-      {
-        "courseKind": "nall",
-        "title": "N-乙酰-L-亮氨酸（Aqneursa）口服",
-        "startDate": "2026-08-01",
-        "endDate": "2026-11-26",
-        "regimenText": "改善共济失调与构音吞咽功能，监测胃肠耐受",
-        "statusText": "进行中"
-      },
-      {
-        "courseKind": "swallow",
-        "title": "吞咽康复与气道廓清护理",
-        "startDate": "2026-08-01",
-        "endDate": "2026-11-26",
-        "regimenText": "增稠流食、进食体位管理与拍背排痰防误吸肺炎",
-        "statusText": "进行中"
-      }
-    ]
-  },
-  {
-    "id": "demo-gm1-infantile",
-    "name": "诺诺（14月龄 · 演示）",
-    "tag": "GM1 神经节苷脂贮积症 · GLB1",
-    "headline": "14 月龄 GM1 神经节苷脂贮积症（GLB1 突变）· 气道防误吸与左乙拉西坦抗癫痫专护",
-    "anchorLabel": "距确诊建档",
-    "anchorDate": "2026-06-15",
-    "actionPlan": "1) 关注发热与痰鸣，SpO2 <94% 立即就医排查误吸性肺炎；2) 左乙拉西坦按体重调整；3) 营养科定期评估喂养热量。",
-    "labs": [
-      {
-        "metricKey": "ENZYME_ACTIVITY_PCT",
-        "date": "2026-06-15",
-        "value": 1.8,
-        "unit": "%对照",
-        "carePhase": "确诊酶学",
-        "org": "代谢中心"
-      },
-      {
-        "metricKey": "SWALLOW_SPO2",
-        "date": "2026-06-15",
-        "value": 95,
-        "unit": "%",
-        "carePhase": "基线",
-        "org": "病房"
-      },
-      {
-        "metricKey": "SWALLOW_SPO2",
-        "date": "2026-11-18",
-        "value": 96,
-        "unit": "%",
-        "carePhase": "居家稳定",
-        "org": "居家"
-      },
-      {
-        "metricKey": "MONTHLY_SEIZURES",
-        "date": "2026-06-15",
-        "value": 12,
-        "unit": "次/月",
-        "carePhase": "基线",
-        "org": "日记"
-      },
-      {
-        "metricKey": "MONTHLY_SEIZURES",
-        "date": "2026-11-18",
-        "value": 3,
-        "unit": "次/月",
-        "carePhase": "控制改善",
-        "org": "日记"
-      },
-      {
-        "metricKey": "WEIGHT_Z_SCORE",
-        "date": "2026-06-15",
-        "value": 8.4,
-        "unit": "kg",
-        "carePhase": "基线",
-        "org": "营养科"
-      },
-      {
-        "metricKey": "WEIGHT_Z_SCORE",
-        "date": "2026-11-18",
-        "value": 9.6,
-        "unit": "kg",
-        "carePhase": "营养追赶",
-        "org": "营养科"
-      }
-    ],
-    "treatments": [
-      {
-        "courseKind": "asm",
-        "title": "左乙拉西坦口服抗肌阵挛",
-        "startDate": "2026-06-15",
-        "endDate": "2026-11-26",
-        "regimenText": "控制声光诱发肌阵挛与全面性发作",
-        "statusText": "进行中"
-      }
-    ]
-  }
-],
-    TRIAL_SAMPLES: [
-  {
-    "nctId": "NCT04041102",
-    "title": "Natural History Study of Infantile and Juvenile GM1 Gangliosidosis (GM1) Patients",
-    "fullTitle": "Natural History Study of Infantile and Juvenile GM1 Gangliosidosis (GM1) Patients",
-    "conditions": [
-      "GM1 Gangliosidosis"
-    ],
-    "interventions": [],
-    "phases": [],
-    "studyType": "观察性研究",
-    "rawStudyType": "OBSERVATIONAL",
-    "overallStatus": "COMPLETED",
-    "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
-    "hasChinaSite": false,
-    "healthyVolunteers": false,
-    "sourceUrl": "https://clinicaltrials.gov/study/NCT04041102",
-    "snapshotDate": "2026-11-26",
-    "isGanglioSpecific": true
-  },
-  {
-    "nctId": "NCT02030015",
-    "title": "Synergistic Enteral Regimen for Treatment of the Gangliosidoses",
-    "fullTitle": "Synergistic Enteral Regimen for Treatment of the Gangliosidoses (Syner-G)",
-    "conditions": [
-      "GM1 Gangliosidoses",
-      "GM2 Gangliosidoses",
-      "Tay-Sachs Disease",
-      "Sandhoff Disease"
-    ],
-    "interventions": [
-      "miglustat",
-      "Ketogenic Diet"
-    ],
-    "phases": [
-      "PHASE4"
-    ],
-    "studyType": "干预性研究",
-    "rawStudyType": "INTERVENTIONAL",
-    "overallStatus": "TERMINATED",
-    "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
-    "hasChinaSite": false,
-    "healthyVolunteers": false,
-    "sourceUrl": "https://clinicaltrials.gov/study/NCT02030015",
-    "snapshotDate": "2026-11-26",
-    "isGanglioSpecific": true
-  },
-  {
-    "nctId": "NCT03952637",
-    "title": "A Phase 1/2 Study of Intravenous Gene Transfer With an AAV9 Vector Expressing Human Beta-galactosidase in Type I and Type II GM1 Gangliosidosis",
-    "fullTitle": "A Phase 1/2 Study of Intravenous Gene Transfer With an AAV9 Vector Expressing Human Beta-galactosidase in Type I and Type II GM1 Gangliosidosis",
-    "conditions": [
-      "Lysosomal Diseases",
-      "Gangliosidosis",
-      "GM1"
-    ],
-    "interventions": [
-      "AAV9-GLB1",
-      "Abdominal ultrasound",
-      "Rituximab",
-      "Sirolimus",
-      "Methylprednisolone",
-      "Prednisone",
-      "Audiology assessment with ABR",
-      "Bone density scan (DEXA)",
-      "Electrocardiogram (EKG)",
-      "Echocardiogram",
-      "Electroencephalogram (EEG) awake and extended overnight",
-      "Laboratory tests",
-      "Lumbar puncture",
-      "Brain MRI/MRS/fMRI",
-      "Neurocognitive testing",
-      "Neurology exam",
-      "PICC or other Central line placement",
-      "Skeletal survey",
-      "Skin biopsy",
-      "Speech and modified barium swallow study",
-      "Ophthalmology exam"
-    ],
-    "phases": [
-      "PHASE1",
-      "PHASE2"
-    ],
-    "studyType": "干预性研究",
-    "rawStudyType": "INTERVENTIONAL",
-    "overallStatus": "RECRUITING",
-    "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
-    "hasChinaSite": false,
-    "healthyVolunteers": false,
-    "sourceUrl": "https://clinicaltrials.gov/study/NCT03952637",
-    "snapshotDate": "2026-11-26",
-    "isGanglioSpecific": true
-  },
-  {
-    "nctId": "NCT00672022",
-    "title": "Pharmacokinetics, Safety and Tolerability of Zavesca (Miglustat) in Patients With Infantile Onset Gangliosidosis: Single and Steady State Oral Doses",
-    "fullTitle": "Pharmacokinetics, Safety and Tolerability of Zavesca (Miglustat) in Patients With Infantile Onset GM2 Gangliosidosis: Single and Steady State Oral Doses",
-    "conditions": [
-      "GM2 Gangliosidoses",
-      "Tay-Sachs",
-      "Sandhoff Disease"
-    ],
-    "interventions": [
-      "Zavesca (Miglustat)"
-    ],
-    "phases": [
-      "PHASE3"
-    ],
-    "studyType": "干预性研究",
-    "rawStudyType": "INTERVENTIONAL",
-    "overallStatus": "COMPLETED",
-    "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
-    "hasChinaSite": false,
-    "healthyVolunteers": false,
-    "sourceUrl": "https://clinicaltrials.gov/study/NCT00672022",
-    "snapshotDate": "2026-11-26",
-    "isGanglioSpecific": true
-  },
-  {
-    "nctId": "NCT07740512",
-    "title": "Safety, Tolerability, Pharmacokinetics, and Preliminary Efficacy of PLX-200 in Pediatric Patients (Master Protocol)",
-    "fullTitle": "An Open-Label, Multicenter, Phase 2 Study to Evaluate Safety, Tolerability, Pharmacokinetics, and Preliminary Efficacy of PLX-200 in Pediatric Patients With Lysosomal Storage Disorders (SOTERIA)",
-    "conditions": [
-      "Lysosomal Storage Disorders",
-      "Sandhoff Disease",
-      "Krabbe Disease",
-      "CLN2",
-      "CLN3"
-    ],
-    "interventions": [
-      "PLX-200"
-    ],
-    "phases": [
-      "PHASE2"
-    ],
-    "studyType": "干预性研究",
-    "rawStudyType": "INTERVENTIONAL",
-    "overallStatus": "NOT_YET_RECRUITING",
-    "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
-    "hasChinaSite": false,
-    "healthyVolunteers": false,
-    "sourceUrl": "https://clinicaltrials.gov/study/NCT07740512",
-    "snapshotDate": "2026-11-26",
-    "isGanglioSpecific": true
-  },
-  {
-    "nctId": "NCT02254863",
-    "title": "UCB Transplant of Inherited Metabolic Diseases With Administration of Intrathecal UCB Derived Oligodendrocyte-Like Cells",
-    "fullTitle": "Augmentation of Umbilical Cord Blood Transplantation for Inherited Metabolic Diseases With Intrathecal Administration of Human Umbilical Cord Blood-Derived Oligodendrocyte-Like Cells",
-    "conditions": [
-      "Adrenoleukodystrophy",
-      "Batten Disease",
-      "Mucopolysaccharidosis II",
-      "Leukodystrophy, Globoid Cell",
-      "Leukodystrophy, Metachromatic",
-      "Neimann Pick Disease",
-      "Pelizaeus-Merzbacher Disease",
-      "Sandhoff Disease",
-      "Tay-Sachs Disease",
-      "Brain Diseases, Metabolic, Inborn",
-      "Alpha-Mannosidosis",
-      "Sanfilippo Mucopolysaccharidoses"
-    ],
-    "interventions": [
-      "DUOC-01"
-    ],
-    "phases": [
-      "PHASE1"
-    ],
-    "studyType": "干预性研究",
-    "rawStudyType": "INTERVENTIONAL",
-    "overallStatus": "RECRUITING",
-    "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
-    "hasChinaSite": false,
-    "healthyVolunteers": false,
-    "sourceUrl": "https://clinicaltrials.gov/study/NCT02254863",
-    "snapshotDate": "2026-11-26",
-    "isGanglioSpecific": true
-  },
-  {
-    "nctId": "NCT04624789",
-    "title": "Registry Gangliosidoses",
-    "fullTitle": "Eight At One Stroke: Attention Gangliosidoses A Registry Study for Patients With Gangliosidoses",
-    "conditions": [
-      "Gangliosidoses",
-      "GM1 Gangliosidosis",
-      "Morquio B Disease",
-      "Sialidosis",
-      "Galactosialidosis",
-      "Gm2-Gangliosidosis, Variant B1",
-      "Tay-Sachs Disease",
-      "Sandhoff Disease",
-      "GM2 Activator Deficiency"
-    ],
-    "interventions": [],
-    "phases": [],
-    "studyType": "观察性研究",
-    "rawStudyType": "OBSERVATIONAL",
-    "overallStatus": "UNKNOWN",
-    "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
-    "hasChinaSite": false,
-    "healthyVolunteers": false,
-    "sourceUrl": "https://clinicaltrials.gov/study/NCT04624789",
-    "snapshotDate": "2026-11-26",
-    "isGanglioSpecific": true
-  },
-  {
-    "nctId": "NCT05109793",
-    "title": "GM1 and GM2 Gangliosidosis PROspective Neurological Disease TrajectOry Study (PRONTO)",
-    "fullTitle": "Prospective Longitudinal Study of Neurological Disease Trajectory in Children Living With Late-Infantile or Juvenile Onset of GM1 or GM2 Gangliosidosis",
-    "conditions": [
-      "GM1 Gangliosidosis",
-      "Sandhoff Disease",
-      "Tay-Sachs Disease"
-    ],
-    "interventions": [],
-    "phases": [],
-    "studyType": "观察性研究",
-    "rawStudyType": "OBSERVATIONAL",
-    "overallStatus": "COMPLETED",
-    "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
-    "hasChinaSite": false,
-    "healthyVolunteers": false,
-    "sourceUrl": "https://clinicaltrials.gov/study/NCT05109793",
-    "snapshotDate": "2026-11-26",
-    "isGanglioSpecific": true
-  },
-  {
-    "nctId": "NCT07445490",
-    "title": "Translational Potential of ex Vivo Gene Therapy in GM2 Gangliosidosis",
-    "fullTitle": "Translational Potential of ex Vivo Gene Therapy in GM2 Gangliosidosis",
-    "conditions": [
-      "Tay-Sachs Disease Ganglioside",
-      "Sandhoff Disease Ganglioside"
-    ],
-    "interventions": [
-      "blood sample"
-    ],
-    "phases": [],
-    "studyType": "观察性研究",
-    "rawStudyType": "OBSERVATIONAL",
-    "overallStatus": "NOT_YET_RECRUITING",
-    "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
-    "hasChinaSite": false,
-    "healthyVolunteers": false,
-    "sourceUrl": "https://clinicaltrials.gov/study/NCT07445490",
-    "snapshotDate": "2026-11-26",
-    "isGanglioSpecific": true
-  },
-  {
-    "nctId": "NCT00176904",
-    "title": "Stem Cell Transplant for Inborn Errors of Metabolism",
-    "fullTitle": "Treatment of Lysosomal and Peroxisomal Inborn Errors of Metabolism by Bone Marrow Transplantation",
-    "conditions": [
-      "Adrenoleukodystrophy",
-      "Metachromatic Leukodystrophy",
-      "Globoid Cell Leukodystrophy",
-      "Gaucher's Disease",
-      "Fucosidosis",
-      "Wolman Disease",
-      "Niemann-Pick Disease",
-      "Batten Disease",
-      "GM1 Gangliosidosis",
-      "Tay Sachs Disease",
-      "Sandhoff Disease"
-    ],
-    "interventions": [
-      "Stem Cell Transplant",
-      "Busulfan, Cyclophosphamide, Antithymocyte Globulin"
-    ],
-    "phases": [
-      "PHASE2",
-      "PHASE3"
-    ],
-    "studyType": "干预性研究",
-    "rawStudyType": "INTERVENTIONAL",
-    "overallStatus": "COMPLETED",
-    "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
-    "hasChinaSite": false,
-    "healthyVolunteers": false,
-    "sourceUrl": "https://clinicaltrials.gov/study/NCT00176904",
-    "snapshotDate": "2026-11-26",
-    "isGanglioSpecific": true
-  },
-  {
-    "nctId": "NCT04320329",
-    "title": "Natural History of Morquio B and Late-Onset of GM1 Gangliosidosis",
-    "fullTitle": "Natural History of Morquio B and Late-Onset GM1 Gangliosidosis",
-    "conditions": [
-      "Morquio B Disease",
-      "GM1 Gangliosidosis Type III"
-    ],
-    "interventions": [],
-    "phases": [],
-    "studyType": "观察性研究",
-    "rawStudyType": "OBSERVATIONAL",
-    "overallStatus": "UNKNOWN",
-    "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
-    "hasChinaSite": false,
-    "healthyVolunteers": false,
-    "sourceUrl": "https://clinicaltrials.gov/study/NCT04320329",
-    "snapshotDate": "2026-11-26",
-    "isGanglioSpecific": true
-  },
-  {
-    "nctId": "NCT04713475",
-    "title": "Study of Safety, Tolerability and Efficacy of PBGM01 in Pediatric Participants With GM1 Gangliosidosis",
-    "fullTitle": "Phase 1/2 Open-Label, Multicenter Study to Assess the Safety, Tolerability and Efficacy of a Single Dose of PBGM01 Delivered Into the Cisterna Magna of Pediatric Type 1 (Early Onset) and Type 2a (Late Onset) Infantile GM1 Gangliosidosis",
-    "conditions": [
-      "GM1 Gangliosidosis",
-      "GM1 Gangliosidosis, Type I",
-      "GM1 Gangliosidosis, Type 2",
-      "Beta-Galactosidase-1 (GLB1) Deficiency"
-    ],
-    "interventions": [
-      "PBGM01"
-    ],
-    "phases": [
-      "PHASE1",
-      "PHASE2"
-    ],
-    "studyType": "干预性研究",
-    "rawStudyType": "INTERVENTIONAL",
-    "overallStatus": "ACTIVE_NOT_RECRUITING",
-    "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
-    "hasChinaSite": false,
-    "healthyVolunteers": false,
-    "sourceUrl": "https://clinicaltrials.gov/study/NCT04713475",
-    "snapshotDate": "2026-11-26",
-    "isGanglioSpecific": true
-  }
-]
+    TODAY: TODAY,
+    METRIC_DEFS: METRIC_DEFS,
+    profiles: profiles,
   }
 })(typeof window !== 'undefined' ? window : globalThis)

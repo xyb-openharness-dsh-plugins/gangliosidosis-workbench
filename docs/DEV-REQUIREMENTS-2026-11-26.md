@@ -1,5 +1,17 @@
-# DEV-REQUIREMENTS-2026-11-26
+# 小苷宝 GanglioPal · 强约束需求清单（DEV-REQUIREMENTS-2026-11-26）
 
-- check-frontend-syntax + check-css-classes 前置门禁；
-- 健康受试者/预防疫苗试验硬性排除 (pct: 0)；
-- 私密三出口隔离与实渲截图验收。
+> **冻结日期**：2026-11-26（v0.1.1 深度重构版）  
+> **诚实声明**：**0 患者访谈 / 0 临床审核**。本清单冻结 `gangliosidosis-workbench`（小苷宝 GanglioPal · 神经节苷脂贮积症 GM1/GM2 · 罕见病 #30 / 国家目录 #168）每一条不可妥协的临床真实性、工程门禁与视觉交付强约束，每条约束均绑定可复算的命令或实渲截图验收判据。
+
+| 约束 ID | 类别 | 强约束内容 | 验收命令 / 证据 |
+|---|---|---|---|
+| **REQ-01** | 零底本残留与版本隔离 | `VERSION` 与 `package.json` `"version"` 必须为 `0.1.1`；`lib/identity.js` 中 `DB_FILE = 'gangliosidosis_v011.sqlite'`；`scripts/migrate-public.mjs` 与 `public/app.js` 统一为 `window.GANGLIO_APP`；`public/`、`prototypes/`、`lib/`、`dsh/`、`schema/` 严禁残留任何 v0.1.0 历史模板词。 | `node scripts/check-derivative-leftovers.mjs .` 返回 0，且专项脏词正则扫描 0 命中 |
+| **REQ-02** | 医疗安全与文案红线 | 工作台严禁下诊断结论、严禁自动推导 GM1/GM2 分型或病情分级、严禁输出预后/生存期估算、严禁推荐用药或调量；必须醒目呈现三大安全铁律（球麻痹防隐匿性误吸、慎用加重肌阵挛的钠通道抗癫痫药、LOTS 慎用典型抗精神病药及禁同服外消旋 DL-亮氨酸）。 | `node scripts/check-wording.mjs .` 返回 0；`docs/CLINICAL_SPEC.md` §4 与专护页截图核验 |
+| **REQ-03** | 诚实与未核实声明 | 全部 M0–M1 文档显式标注 `0 患者访谈 / 0 临床审核`；所有临床试验记录显式标注「登记状态未核实，这不是入组资格」；未取得原件的指南在临床数据与疾病概要中如实标明「未取得原件」。 | 核验 `docs/SPEC.md`、`docs/USER-RESEARCH.md`、`docs/CLINICAL-DATA.md`、`research/gangliosidosis/SUMMARY.md` |
+| **REQ-04** | 4 组 8 项指标与离散 SARA 一图秀 | 完整实现 `ENZYME_ACTIVITY_PCT`、`LYSO_GM_BIOMARKER`、`SERUM_NFL`、`AST_CSF_MARK`、`SARA_MOTOR_SCORE`（**离散量表 `discrete: true`**）、`SWALLOW_SPO2`、`MONTHLY_SEIZURES`、`WEIGHT_Z_SCORE` 共 4 组 8 项 194px 定高 3D 翻转卡及 5 刻度归一化一图秀（带底部治疗泳道）。 | `readBootstrap(db)` 单测 + `02-metrics-cards-flip.png` & `03-timeline-chart.png` 视觉审查 |
+| **REQ-05** | 7 张专科表、双档案与治疗 `<dialog>` 落库 | `schema/0001_initial.sql` 与 `lib/db.mjs` 实现 7 张 GM1/GM2 专属表（`ganglio_enzyme_genetics`、`neuro_fundus_mri_assessments`、`treatment_courses`、`swallow_airway_logs`、`seizure_myoclonus_logs`、`srt_nall_safety_logs`、`nutrition_peg_logs`）；支持 A/B 双演示档案（少年型 GM1 `GLB1` + 迟发型 Tay-Sachs `HEXA`）与新建档案；治疗页顶/底 `data-action="add-treatment"` + `<dialog>` 持久化至 SQLite。 | `node scripts/check-patient-create.mjs .`、`04-treatment-dialog.png` 及 SQLite 读写单测 |
+| **REQ-06** | 临床试验真实快照（42 条）一致性 | 通过 `scripts/fetch-gangliosidosis-trials-2026.mjs` 从 ClinicalTrials.gov API v2 全量拉取 5 组检索式，100% 剔除健康受试者、疫苗及非遗传病外源性 GM1 试验，实测收录 **42 条**真实试验，同步产出 `data/trials.json`、`research/trials-snapshot.json` 与 `research/gangliosidosis/` 四件套。 | `node scripts/check-trial-snapshot.mjs .` 输出 `PASS snapshot consistency: 1 snapshot(s)` 且退出码 0 |
+| **REQ-07** | 临床试验四段链路与硬性排除 | 完整实现「建档（仅已确认字段）→ 检索 → 对照（三要素+`.tc-score` 登记字段符合度 `pct%` + `n / m 项对得上` 分母行 + 四档分层，`<2` 可对照项 `pct = null`，健康受试者/疫苗硬性排除 `pct: 0`）→ 收藏（`saved_trials`）」。 | `node scripts/check-trial-chain.mjs .` 与 `node scripts/check-trial-matching.mjs .` 返回 0 |
+| **REQ-08** | 双门禁前置与无死链 | `package.json` `check` 首两项必为 `node scripts/check-frontend-syntax.mjs . && node scripts/check-css-classes.mjs .`（未定义 CSS 类 ≤ 2）；桌面端隐藏 `.mobile-only`；`private_notes` 与复诊导出物理隔离。 | `node scripts/check-frontend-syntax.mjs .`、`node scripts/check-css-classes.mjs .`、`npm run probe:page-view` |
+| **REQ-09** | 疾病概要唯一源与 P1–P8 | `primer-data.js` 自持 `definition / evidence / landscape / trend` 四段且每段带 `sources`；`landscape` 末条精确使用已登记非肿瘤固定出口句；趋势段仅含带日期/编号的已发生事实；顶栏 `#btn-primer` 满足 P1–P8。 | `npm run probe:primer` 全绿 + `check-primer-links.mjs` 返回 0 |
+| **REQ-10** | DSH 宿主装配与实渲截图肉眼验收 | `src/client.js` 直接渲染 React `conversation` 节点（严禁 `h(conversation)`）；`dsh/index.js` 注册 `/gangliosidosis` 与 `/api/gangliosidosis` 路由；生成 10 张 `docs/screenshots/*.png` 并经 `read_file` 逐张肉眼审阅确认零旧词、排版整洁。 | `npm run check`、`npm run audit` 0 fail + 截图肉眼验收通过 |

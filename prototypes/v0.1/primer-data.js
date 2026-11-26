@@ -30,7 +30,7 @@ window.DISEASE_PRIMER = {
         rows: [
           ["Orphanet / GeneReviews","Hexosaminidase A Deficiency (GM2 Gangliosidosis / Tay-Sachs)","2024",{"url":"https://pubmed.ncbi.nlm.nih.gov/20301397/","kind":"hub","text":"PubMed 官方摘要入口 ↗","note":"PubMed / GeneReviews 官方文献入口"}, '对齐核心诊断、分型与监测指标框架'],
           ["NEJM / IB1001 Trial","N-Acetyl-L-Leucine for GM2 Gangliosidosis / Lysosomal Disorders","2024",{"url":"https://pubmed.ncbi.nlm.nih.gov/38294973/","kind":"hub","text":"PubMed 官方摘要入口 ↗","note":"PubMed 官方文献入口"}, '对齐一线治疗、安全防线与随访节点'],
-          ['ClinicalTrials.gov', 'API v2 离线快照（39 条）', '2026-11-26', { url: "https://clinicaltrials.gov/search?cond=Gangliosidosis", kind: 'hub', text: '官方检索入口 ↗', note: '官方检索入口，本台仅保存离线快照供粗筛对账' }, '展示研究三要素与粗筛符合度（登记状态未核实）']
+          ['ClinicalTrials.gov', 'API v2 离线快照（42 条）', '2026-11-26', { url: "https://clinicaltrials.gov/search?cond=Gangliosidosis", kind: 'hub', text: '官方检索入口 ↗', note: '官方检索入口，本台仅保存离线快照供粗筛对账' }, '展示研究三要素与粗筛符合度（登记状态未核实）']
         ]
       },
       sources: [
@@ -43,7 +43,7 @@ window.DISEASE_PRIMER = {
       title: '3. 治疗全景（按文献与指南中的手段类别排列）',
       intro: '以下按临床路径列出文献与指南中涉及的手段类别，仅作病历归档与医患沟通时的词汇对齐。',
       points: [
-      "对症支持与气道营养防线：吞咽功能训练、浓稠流食/体位防误吸、必要时鼻胃管或经皮内镜胃造瘘（PEG）营养支持，以及吸痰与肺部感染早期干预。",
+      "对症支持与气道营养防线：吞咽功能训练、IDDSI 增稠流食/30°–45°体位防误吸、必要时鼻胃管或经皮胃造瘘术（PEG）营养支持，以及居家吸痰与肺部感染早期干预。",
       "抗癫痫与肌张力管理：左乙拉西坦、氯巴占、丙戊酸等控制惊吓反射性肌阵挛与癫痫发作，巴氯芬等缓解肌张力障碍。",
       "小分子调节与底物减少疗法（SRT）：N-乙酰-L-亮氨酸（Aqneursa）改善共济与神经功能症状，麦格司他（Miglustat）/ Venglustat 等底物减少药物（须关注腹泻与体重下降）。",
       "基因治疗与临床研究：AAV 载体中枢/静脉基因替代治疗、分子伴侣及联合酶替代临床试验。",
@@ -58,10 +58,10 @@ window.DISEASE_PRIMER = {
       title: '4. 疾病发展与近年的研究方向',
       intro: '以下仅陈述当前已发表文献与临床试验登记库中公开记录的研究方向与本台快照现状：',
       bullets: [
-        'ClinicalTrials.gov 快照实采统计（2026-11-26）：本台离线快照共收录 39 条真实临床研究（已硬性剔除健康受试者与预防性疫苗研究），其中含中国研究中心 1 条；所有条目登记状态一律标为「未核实」。'
+        'ClinicalTrials.gov 快照实采统计（2026-11-26）：本台离线快照共收录 42 条真实临床研究（已硬性剔除健康受试者与预防性疫苗研究）；所有条目登记状态一律标为「未核实」。'
       ],
       sources: [
-        { org: 'ClinicalTrials.gov', doc: '官方临床试验检索与离线快照', version: '2026-11-26 快照（39 条）', entry: true, url: "https://clinicaltrials.gov/search?cond=Gangliosidosis", note: '美国国立医学图书馆临床试验官方检索入口' }
+        { org: 'ClinicalTrials.gov', doc: '官方临床试验检索与离线快照', version: '2026-11-26 快照（42 条）', entry: true, url: "https://clinicaltrials.gov/search?cond=Gangliosidosis", note: '美国国立医学图书馆临床试验官方检索入口' }
       ]
     }
   ]

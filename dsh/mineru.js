@@ -78,14 +78,14 @@ export function parseJob(job, { token } = {}) {
 const NUM = /^[<>≥≤]?\s*[+-]?\d+(?:\.\d+)?$/
 
 export const METRIC_DICT = [
-  { code: 'HEMOGLOBIN', names: ['血红蛋白', 'Hb', 'HGB', 'HEMOGLOBIN'] },
-  { code: 'FERRITIN', names: ['血清铁蛋白', '铁蛋白', 'SF', 'Ferritin', 'FERRITIN'] },
-  { code: 'D_DIMER', names: ['D-二聚体', 'D二聚体', 'D-Dimer', 'D_DIMER'] },
-  { code: 'FIBRINOGEN', names: ['纤维蛋白原', '血浆纤维蛋白原', 'FIB', 'FIBRINOGEN'] },
-  { code: 'SIROLIMUS_TROUGH', names: ['西罗莫司谷浓度', '雷帕霉素谷浓度', '西罗莫司全血谷浓度', 'Sirolimus', 'SIROLIMUS_TROUGH'] },
-  { code: 'TRIGLYCERIDES', names: ['空腹甘油三酯', '甘油三酯', 'TG', 'TRIGLYCERIDES'] },
-  { code: 'GI_LESION_COUNT', names: ['消化道病灶数', '胃肠道病灶总数', '内镜病灶总数', 'GI_LESION_COUNT'] },
-  { code: 'GI_BLEED_SCORE', names: ['消化道出血评分', '便潜血出血评分', 'GI_BLEED_SCORE'] },
+  { code: 'ENZYME_ACTIVITY_PCT', names: ['残余酶活性', 'β-半乳糖苷酶', 'β-Gal', 'Hex A', 'ENZYME_ACTIVITY_PCT'] },
+  { code: 'LYSO_GM_BIOMARKER', names: ['Lyso-GM1', 'Lyso-GM2', '血浆Lyso-GM', 'LYSO_GM_BIOMARKER'] },
+  { code: 'SERUM_NFL', names: ['神经丝轻链', 'sNfL', 'NfL', 'SERUM_NFL'] },
+  { code: 'AST_CSF_MARK', names: ['天门冬氨酸氨基转移酶', '谷草转氨酶', 'AST', 'AST_CSF_MARK'] },
+  { code: 'SARA_MOTOR_SCORE', names: ['SARA评分', 'SARA共济失调评分', 'SARA', 'SARA_MOTOR_SCORE'] },
+  { code: 'SWALLOW_SPO2', names: ['进食脉氧', '进食指脉氧', '静息SpO2', 'SpO2', 'SWALLOW_SPO2'] },
+  { code: 'MONTHLY_SEIZURES', names: ['月度肌阵挛发作', '月度癫痫发作', '发作次数', 'MONTHLY_SEIZURES'] },
+  { code: 'WEIGHT_Z_SCORE', names: ['体重Z评分', 'BMI Z评分', 'WEIGHT_Z_SCORE'] },
 ]
 
 export function parseLocalText(text, { dateHint } = {}) {

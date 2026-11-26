@@ -19,7 +19,7 @@ test('SQLite 真实持久化 CRUD：新建档案、写入治疗事件与指标�
     const boot = readBootstrap(db)
     const subj = boot.profiles.find((p) => p.id === created.profileKey)
     assert.ok(subj && subj.labs.length === 1 && subj.treatments.length === 1 && subj.hospitals.length === 1)
-    assert.equal(deleteSubject(db, 'demo-gm2-juvenile').deleted, null)
+    assert.equal(deleteSubject(db, 'demo-gm1-juvenile').deleted, null)
     assert.equal(deleteSubject(db, created.profileKey).deleted, created.profileKey)
   } finally { closeStore(db) }
 })

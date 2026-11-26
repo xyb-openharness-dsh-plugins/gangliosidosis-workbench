@@ -1,6 +1,6 @@
-/* 小苷宝 GanglioPal · 神经节苷脂贮积症 (GM1/GM2)（GM1/GM2 神经节苷脂贮积症 · 罕见病 #30 / 国家目录 #168）交互工作台
+/* 小苷宝 GanglioPal · 神经节苷脂贮积症（GM1/GM2 · 罕见病 #30 / 国家目录 #168）交互工作台
  * 一图秀采用全期独立归一化平滑曲线、顶部独立治疗泳道与 194px 3D 翻转指标卡；
- * 消化道出血与便潜血评分（SARA_MOTOR_SCORE，0–4 分）在一图秀仅画离散圆点不连线；
+ * SARA 运动共济失调评分（SARA_MOTOR_SCORE，0–40 分）在一图秀仅画离散圆点不连线；
  * 私密记录（is_private=1）通过 filterPublicRecords 在看板摘要、导出、AI 上下文三出口代码级隔离。
  */
 ;(function (global) {
@@ -12,8 +12,8 @@
     ['dashboard', '看板', ['overview', 'alerts']],
     ['metrics', '核心指标', ['cards', 'table', 'manage']],
     ['timeline', '病情一图秀', ['chart', 'tracks']],
-    ['treatment', '酶学基因与治疗', ['genetics', 'gi_endoscopy', 'regimen_plan']],
-    ['care', '专科随访与专护', ['gi_bleed', 'lic_coag', 'sirolimus_tdm', 'iron_transfusion']],
+    ['treatment', '酶学基因与治疗', ['genetics', 'neuro_mri', 'regimen_plan']],
+    ['care', '气道吞咽与专护', ['swallow_airway', 'seizure_myoclonus', 'srt_nall_safety', 'nutrition_peg']],
     ['trials', '临床研究', ['match', 'search', 'saved']],
     ['records', '资料与报告', ['docs', 'mineru', 'candidates']],
     ['visits', '复诊与私密', ['prep', 'feelings', 'hospitals']],
@@ -24,17 +24,17 @@
     overview: '总览与状态卡',
     alerts: '近期变动与急诊安全预警',
     cards: '4 组 8 项翻转卡',
-    table: '完整贫血、凝血、TDM 与内镜明细表',
+    table: '完整酶学、标志物、SARA 与气道明细表',
     manage: '录入与指标管理',
     chart: '多指标一图秀',
     tracks: 'SARA 运动评分与发作轨',
-    genetics: '皮肤/胃肠道病灶与 TEK 双突变原话',
-    gi_endoscopy: '胶囊/双气囊小肠镜病灶评估',
-    regimen_plan: 'Aqneursa / Miglustat / 内镜硬化 / 保肠外科 / 补铁历程',
-    gi_bleed: '消化道出血与小肠套叠急腹症预警',
-    lic_coag: 'LIC 凝血与围内镜 LMWH 桥接防线',
-    sirolimus_tdm: '进食指脉氧、血脂与禁活疫苗专护',
-    iron_transfusion: '补铁方案与红细胞输注支持',
+    genetics: 'GLB1 / HEXA / HEXB / GM2A 酶学与基因原话',
+    neuro_mri: '眼底樱桃红斑、头颅 MRI 与吞咽造影 (VFSS)',
+    regimen_plan: 'N-乙酰-L-亮氨酸 / SRT / 抗惊厥与气道营养历程',
+    swallow_airway: '吞咽防误吸与进食指脉氧 SpO₂ 守护',
+    seizure_myoclonus: '听觉惊吓肌阵挛与癫痫发作日记',
+    srt_nall_safety: 'SRT 饮食耐受、N-乙酰-L-亮氨酸与 LOTS 用药核对',
+    nutrition_peg: '体重 Z 评分与经皮胃造瘘术 (PEG) 护理',
     match: '三要素与粗筛匹配',
     search: '全库快照检索',
     saved: '已收藏试验',
@@ -58,12 +58,12 @@
     'timeline/chart',
     'timeline/tracks',
     'treatment/genetics',
-    'treatment/gi_endoscopy',
+    'treatment/neuro_mri',
     'treatment/regimen_plan',
-    'care/gi_bleed',
-    'care/lic_coag',
-    'care/sirolimus_tdm',
-    'care/iron_transfusion',
+    'care/swallow_airway',
+    'care/seizure_myoclonus',
+    'care/srt_nall_safety',
+    'care/nutrition_peg',
     'trials/match',
     'trials/search',
     'trials/saved',
@@ -76,6 +76,13 @@
     'settings/workspace',
     'settings/mineru',
     'settings/snapshot'
+  ]
+
+  var DEFAULT_GROUPS = [
+    { key: 'enzyme_substrate', title: '一、酶学缺陷与底物贮积' },
+    { key: 'neuro_axon', title: '二、轴突损伤与体液标志' },
+    { key: 'motor_swallow', title: '三、运动共济与吞咽气道' },
+    { key: 'seizure_nutrition', title: '四、惊吓癫痫与营养生长' }
   ]
 
   var $ = function (s, root) { return (root || document).querySelector(s) }
@@ -100,23 +107,27 @@
     return Math.round((b - a) / 86400000)
   }
 
+  function isDiscreteMetric(def) {
+    return Boolean(def && (def.discrete || def.isDiscrete || def.chartMode === 'discrete' || def.chartMode === 'discrete_node'))
+  }
+
   /* 三出口私密隔离唯一过滤函数（看板摘要 / 复诊导出 / AI 上下文共用） */
   function filterPublicRecords(rows) {
     return (rows || []).filter(function (row) {
-      return !row.private && !row.is_private
+      return !row.private && !row.is_private && !row.isPrivate
     })
   }
 
   function countPrivateRecords(prof) {
     if (!prof) return 0
     var buckets = [
-      prof.feelings, prof.labs, prof.giBleedLogs, prof.licCoagLogs,
-      prof.sirolimusTdmLogs, prof.ironTransfusionLogs, prof.visitPrep, prof.reports, prof.docs
+      prof.feelings, prof.labs, prof.swallowLogs, prof.seizureLogs,
+      prof.srtNallLogs, prof.nutritionLogs, prof.questions, prof.visitPrep, prof.reports, prof.docs
     ]
     var n = 0
     buckets.forEach(function (list) {
       (list || []).forEach(function (item) {
-        if (item && (item.private || item.is_private)) n++
+        if (item && (item.private || item.is_private || item.isPrivate)) n++
       })
     })
     return n
@@ -138,7 +149,7 @@
     largeFont: false,
     range: 'all',
     zoom: 100,
-    sel: ["LYSO_GM_BIOMARKER","SERUM_NFL","SWALLOW_SPO2","SARA_MOTOR_SCORE"],
+    sel: ['LYSO_GM_BIOMARKER', 'SERUM_NFL', 'SWALLOW_SPO2', 'SARA_MOTOR_SCORE'],
     showEpisodes: true,
     flipped: {},
     pinnedPoint: null,
@@ -153,12 +164,12 @@
     mineruMasked: '',
     mineruJobs: [],
     mineruCandidates: [
-      { id: 'cand-1', target: 'lab', metricKey: 'ENZYME_ACTIVITY_PCT', date: '2026-11-23', value: 129, unit: 'g/L', source: '血常规与铁代谢复查单.pdf', note: '待人工核对后写入本机库' },
-      { id: 'cand-2', target: 'lab', metricKey: 'AST_CSF_MARK', date: '2026-11-23', value: 2.68, unit: 'g/L', source: '凝血功能定量报告.pdf', note: '待核对 Clauss 法同院同法' }
+      { id: 'cand-1', target: 'lab', metricKey: 'LYSO_GM_BIOMARKER', date: '2026-11-23', value: 13.8, unit: 'ng/mL', source: '血浆鞘糖脂质谱复查单.pdf', note: '待人工核对后写入本机库' },
+      { id: 'cand-2', target: 'lab', metricKey: 'SERUM_NFL', date: '2026-11-23', value: 64.2, unit: 'pg/mL', source: '神经丝轻链定量报告.pdf', note: '待核对 Simoa 同院同法' }
     ]
   }
 
-  function data() { return global.DEMO_DATA || { TODAY: '2026-11-25', METRIC_GROUPS: [], METRIC_DEFS: [], TRIAL_SAMPLES: [], profiles: [] } }
+  function data() { return global.DEMO_DATA || { TODAY: '2026-11-26', METRIC_GROUPS: DEFAULT_GROUPS, METRIC_DEFS: [], TRIAL_SAMPLES: [], profiles: [] } }
   function profiles() { return data().profiles || [] }
   function curProfile() {
     var list = profiles()
@@ -188,7 +199,7 @@
   }
 
   function sendDraftToAgent(text) {
-    var payload = { type: 'brbns:agent-draft', text: String(text || '').trim() }
+    var payload = { type: 'gangliosidosis:agent-draft', text: String(text || '').trim() }
     try {
       if (window.parent && window.parent !== window) {
         window.parent.postMessage(payload, '*')
@@ -206,12 +217,12 @@
 
   function labsFor(prof, key, rangeKey) {
     var list = filterPublicRecords(prof && prof.labs).filter(function (l) {
-      return l.metricKey === key && l.date
+      return (l.metricKey === key || l.metric === key) && l.date
     }).sort(function (a, b) {
       return String(a.date).localeCompare(String(b.date))
     })
     if (!rangeKey || rangeKey === 'all' || !list.length) return list
-    var end = Date.parse((data().TODAY || '2026-11-25') + 'T00:00:00')
+    var end = Date.parse((data().TODAY || '2026-11-26') + 'T00:00:00')
     var days = rangeKey === '3m' ? 92 : rangeKey === '6m' ? 185 : 366
     return list.filter(function (l) {
       var t = Date.parse(l.date + 'T00:00:00')
@@ -288,10 +299,10 @@
       LYSO_GM_BIOMARKER: 'Lyso-GM 标志物',
       SERUM_NFL: '血清 NfL',
       AST_CSF_MARK: '血清 AST',
+      SARA_MOTOR_SCORE: 'SARA 评分',
       SWALLOW_SPO2: '进食指脉氧',
       MONTHLY_SEIZURES: '月发作次数',
-      WEIGHT_Z_SCORE: '体重维持',
-      SARA_MOTOR_SCORE: 'SARA 评分'
+      WEIGHT_Z_SCORE: '体重 Z 评分'
     }
     return map[def.key] || def.title
   }
@@ -317,27 +328,27 @@
 
     var badge = ''
     if (latest && def.key === 'ENZYME_ACTIVITY_PCT') {
-      badge = latest.value < 80 ? '<span class="tag warn">&lt; 80 重度贫血</span>' : (latest.value >= 120 ? '<span class="tag ok">参考窗内</span>' : '<span class="tag warn">轻中度贫血</span>')
+      badge = latest.value < 1.0 ? '<span class="tag warn">&lt; 1% 极低活性</span>' : (latest.value >= 50 ? '<span class="tag ok">参考窗内</span>' : '<span class="tag">残余活性基线</span>')
     } else if (latest && def.key === 'LYSO_GM_BIOMARKER') {
-      badge = latest.value < 15 ? '<span class="tag warn">&lt; 15 缺铁红线</span>' : (latest.value >= 30 ? '<span class="tag ok">底物负荷追踪</span>' : '<span class="tag">储备偏低</span>')
+      badge = latest.value > 15.0 ? '<span class="tag warn">&gt; 15 高负荷</span>' : (latest.value < 2.0 ? '<span class="tag ok">参考窗内</span>' : '<span class="tag">底物负荷追踪</span>')
     } else if (latest && def.key === 'SERUM_NFL') {
-      badge = latest.value > 5.0 ? '<span class="tag warn">&gt; 5.0 高活动 LIC</span>' : (latest.value <= 0.5 ? '<span class="tag ok">参考窗内</span>' : '<span class="tag">慢性 LIC</span>')
+      badge = latest.value > 50.0 ? '<span class="tag warn">&gt; 50 轴突损伤活跃</span>' : (latest.value < 10.0 ? '<span class="tag ok">参考窗内</span>' : '<span class="tag">轻中度升高</span>')
     } else if (latest && def.key === 'AST_CSF_MARK') {
-      badge = latest.value < 1.0 ? '<span class="tag warn">&lt; 1.0 消耗红线</span>' : (latest.value >= 2.0 ? '<span class="tag ok">参考窗内</span>' : '<span class="tag warn">偏低警戒</span>')
+      badge = latest.value > 120 ? '<span class="tag warn">&gt; 120 排查肝损伤</span>' : (latest.value <= 40 ? '<span class="tag ok">参考窗内</span>' : '<span class="tag">孤立 AST 偏高</span>')
     } else if (latest && def.key === 'SWALLOW_SPO2') {
-      badge = latest.value > 20.0 ? '<span class="tag warn">&gt; 20 毒性红线</span>' : (latest.value >= 5.0 && latest.value <= 15.0 ? '<span class="tag ok">5–15 目标窗</span>' : '<span class="tag">窗外关注</span>')
+      badge = latest.value <= 90.0 ? '<span class="tag warn">≤ 90% 急诊警戒</span>' : (latest.value < 94.0 ? '<span class="tag warn">&lt; 94% 警惕误吸</span>' : '<span class="tag ok">95–100% 稳态</span>')
     } else if (latest && def.key === 'MONTHLY_SEIZURES') {
-      badge = latest.value > 5.6 ? '<span class="tag warn">&gt; 5.60 防胰腺炎</span>' : (latest.value <= 1.7 ? '<span class="tag ok">参考窗内</span>' : '<span class="tag">轻中度升高</span>')
+      badge = latest.value > 10 ? '<span class="tag warn">&gt; 10 次高频发作</span>' : (latest.value <= 2 ? '<span class="tag ok">0–2 次平稳</span>' : '<span class="tag">待复盘诱因</span>')
     } else if (latest && def.key === 'WEIGHT_Z_SCORE') {
-      badge = latest.value > 20 ? '<span class="tag warn">&gt; 20 弥漫多发</span>' : (latest.value === 0 ? '<span class="tag ok">无可视残留</span>' : '<span class="tag">负荷随访中</span>')
-    } else if (def.chartMode === 'discrete_node') {
-      badge = latest && latest.value >= 3 ? '<span class="tag warn">≥ 3 显性出血</span>' : '<span class="tag">离散评分节点</span>'
+      badge = latest.value < -2.0 ? '<span class="tag warn">&lt; -2.0 显著营养风险</span>' : (latest.value >= -1.0 ? '<span class="tag ok">营养均衡窗</span>' : '<span class="tag">轻度营养风险</span>')
+    } else if (isDiscreteMetric(def)) {
+      badge = latest && latest.value > 20 ? '<span class="tag warn">&gt; 20 重度受限</span>' : '<span class="tag">离散评分节点</span>'
     } else if (latest) {
       badge = '<span class="tag">已记录</span>'
     }
 
     var spark = ''
-    if (rows.length >= 2 && def.chartMode !== 'discrete_node') {
+    if (rows.length >= 2 && !isDiscreteMetric(def)) {
       var vals = rows.map(function (r) { return Number(r.value) })
       var minV = Math.min.apply(null, vals)
       var maxV = Math.max.apply(null, vals)
@@ -378,35 +389,35 @@
   }
 
   function renderDashboard(prof, sub) {
-    var today = data().TODAY || '2026-11-25'
+    var today = data().TODAY || '2026-11-26'
     var anchorDays = dayDiff(prof.anchorDate, today)
     var privCount = countPrivateRecords(prof)
     var publicLabs = filterPublicRecords(prof.labs)
-    var hb = labsFor(prof, 'ENZYME_ACTIVITY_PCT', 'all').pop()
-    var fer = labsFor(prof, 'LYSO_GM_BIOMARKER', 'all').pop()
-    var ddimer = labsFor(prof, 'SERUM_NFL', 'all').pop()
-    var fib = labsFor(prof, 'AST_CSF_MARK', 'all').pop()
-    var trough = labsFor(prof, 'SWALLOW_SPO2', 'all').pop()
-    var gen = (prof.genetics && prof.genetics[0]) || {}
+    var enz = labsFor(prof, 'ENZYME_ACTIVITY_PCT', 'all').pop()
+    var lyso = labsFor(prof, 'LYSO_GM_BIOMARKER', 'all').pop()
+    var nfl = labsFor(prof, 'SERUM_NFL', 'all').pop()
+    var ast = labsFor(prof, 'AST_CSF_MARK', 'all').pop()
+    var spo2 = labsFor(prof, 'SWALLOW_SPO2', 'all').pop()
+    var gen = (prof.ganglioGenetics && prof.ganglioGenetics[0]) || {}
 
     if (sub === 'alerts') {
-      var openPrep = filterPublicRecords(prof.visitPrep).filter(function (v) { return !v.answeredOn })
+      var preps = filterPublicRecords(prof.questions || prof.visitPrep).filter(function (v) { return !v.answeredOn })
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>近期变动与急诊安全预警</h2><p>仅汇总非私密客观记录，解读与方案调整归消化内镜、血管畸形与血液多学科主诊医生</p></div>' +
+        '<div class="card-head"><div><h2>近期变动与急诊安全预警</h2><p>仅汇总非私密客观记录，解读与方案调整归遗传代谢、小儿神经与吞咽康复多学科主诊医生</p></div>' +
         '<button type="button" class="btn-primary" data-action="draft-visit">送到 AI 整理</button></div>' +
         '<div class="grid-3">' +
-          '<div class="stat-box"><span>TEK / TIE2 体细胞双突变原话</span><strong>' + esc(gen.sampleSource === 'lesion_tissue_ngs' ? '病灶组织检出' : (gen.sampleSource === 'blood_neg_clinical' ? '外周血阴性·临床确诊' : '待补充')) + '</strong><small>' + esc(gen.tekVariantText ? (gen.tekVariantText + (gen.vafPct != null ? ' · VAF ' + gen.vafPct + '%' : '')) : '病历原文照录 · 系统不推算') + '</small></div>' +
-          '<div class="stat-box"><span>LIC 凝血防线（血清 NfL / 血清 AST）</span><strong>' + (ddimer ? fmtNum(ddimer.value, 2) + ' μg/mL' : '—') + '</strong><small>血清 AST：' + (fib ? fmtNum(fib.value, 2) + ' g/L' : '—') + '（&lt;1.00 g/L 围操作大出血红线）</small></div>' +
-          '<div class="stat-box"><span>Lyso-GM / 进食指脉氧</span><strong>' + (hb ? fmtNum(hb.value, 0) + ' g/L' : '—') + '</strong><small>Lyso-GM：' + (fer ? fmtNum(fer.value, 1) + ' ng/mL' : '—') + ' · SpO₂：' + (trough ? fmtNum(trough.value, 1) + ' ng/mL' : '未服药') + '</small></div>' +
+          '<div class="stat-box"><span>酶学与双等位基因原话</span><strong>' + esc(gen.causalGene || '待补充') + ' · ' + esc(gen.residualPct != null ? gen.residualPct + '%' : '—') + '</strong><small>' + esc((gen.allele1Variant || '') + (gen.allele2Variant ? ' / ' + gen.allele2Variant : '') || '病历原文照录 · 系统不推算') + '</small></div>' +
+          '<div class="stat-box"><span>轴突损伤与 AST 联动</span><strong>' + (nfl ? fmtNum(nfl.value, 1) + ' pg/mL' : '—') + '</strong><small>血清 AST：' + (ast ? fmtNum(ast.value, 0) + ' U/L' : '—') + '（区分孤立非肝源升高 vs 肝损伤）</small></div>' +
+          '<div class="stat-box"><span>气道指脉氧与底物负荷</span><strong>' + (spo2 ? fmtNum(spo2.value, 1) + ' %' : '—') + '</strong><small>Lyso-GM：' + (lyso ? fmtNum(lyso.value, 1) + ' ng/mL' : '—') + '（进食 SpO₂ &lt;94% 警惕隐匿性误吸）</small></div>' +
         '</div>' +
-        '<h3 class="sub-h3">待问门诊清单（' + openPrep.length + ' 条）</h3>' +
-        '<ul class="list">' + (openPrep.map(function (v) {
-          return '<li><div><strong>' + esc(v.content) + '</strong><small>' + esc(v.sourceRef || '') + ' · ' + esc(v.addedOn || '') + '</small></div></li>'
+        '<h3 class="sub-h3">待问门诊清单（' + preps.length + ' 条）</h3>' +
+        '<ul class="list">' + (preps.map(function (v) {
+          return '<li><div><strong>' + esc(v.text || v.content) + '</strong><small>' + esc(v.sourceRef || '') + ' · ' + esc(v.addedOn || '') + '</small></div></li>'
         }).join('') || '<li class="muted">暂无待问条目</li>') + '</ul>' +
       '</section>'
     }
 
-    var cards = ["ENZYME_ACTIVITY_PCT","LYSO_GM_BIOMARKER","SWALLOW_SPO2","SARA_MOTOR_SCORE"].map(function (k) {
+    var cards = ['ENZYME_ACTIVITY_PCT', 'LYSO_GM_BIOMARKER', 'SWALLOW_SPO2', 'SARA_MOTOR_SCORE'].map(function (k) {
       var def = metricByKey(k)
       return def ? metricCardHtml(prof, def) : ''
     }).join('')
@@ -414,12 +425,12 @@
     return '<section class="card hero-card">' +
       '<div class="hero-top">' +
         '<div>' +
-          '<span class="pill-tag">GM1/GM2 · 国家目录 #168' + (gen.vafPct != null ? ' · TEK VAF ' + gen.vafPct + '%' : '') + '</span>' +
+          '<span class="pill-tag">GM1/GM2 · 国家目录 #168' + (gen.causalGene ? ' · ' + esc(gen.causalGene) : '') + '</span>' +
           '<h2>' + esc(prof.name) + ' · ' + esc(prof.meta || '神经节苷脂贮积症随访档案') + '</h2>' +
-          '<p class="hero-lead">' + esc(prof.headline || '已建立本机随访档案，可录入血红蛋白、铁蛋白、LIC 凝血、进食指脉氧、小肠镜病灶数与出血评分。') + '</p>' +
+          '<p class="hero-lead">' + esc(prof.headline || '已建立本机随访档案，可录入残余酶活性、Lyso-GM 底物、血清 NfL、AST、SARA 评分、进食指脉氧、月发作次数与体重 Z 评分。') + '</p>' +
         '</div>' +
         '<div class="hero-actions">' +
-          '<button type="button" class="btn-primary" data-action="add-lab">＋ 记录化验/内镜</button>' +
+          '<button type="button" class="btn-primary" data-action="add-lab">＋ 记录化验/量表</button>' +
           '<button type="button" class="btn-ghost" data-open="report">查看酶学/基因报告</button>' +
           '<button type="button" class="btn-ghost" data-open="labs">监测明细</button>' +
           '<button type="button" class="btn-ghost" data-open="chart">全屏一图秀</button>' +
@@ -429,7 +440,7 @@
       '<div class="grid-4">' +
         '<div class="stat-box"><span>距离' + esc(prof.anchorLabel || '建档锚点') + '</span><strong>' + (anchorDays != null ? anchorDays + ' 天' : '—') + '</strong><small>' + esc(prof.anchorDate || '未设锚点') + '</small></div>' +
         '<div class="stat-box"><span>公开监测条数</span><strong>' + publicLabs.length + ' 条</strong><small>私密记录已隔离（' + privCount + ' 条）</small></div>' +
-        '<div class="stat-box"><span>残余酶活性 / Lyso-GM</span><strong>' + (hb ? fmtNum(hb.value, 0) + ' % · ' : '— · ') + (fer ? fmtNum(fer.value, 1) + ' ng/mL' : '—') + '</strong><small>血清 AST ' + (fib ? fmtNum(fib.value, 2) + ' g/L' : '—') + '</small></div>' +
+        '<div class="stat-box"><span>残余酶活性 / Lyso-GM</span><strong>' + (enz ? fmtNum(enz.value, 1) + ' % · ' : '— · ') + (lyso ? fmtNum(lyso.value, 1) + ' ng/mL' : '—') + '</strong><small>进食 SpO₂ ' + (spo2 ? fmtNum(spo2.value, 1) + ' %' : '—') + '</small></div>' +
         '<div class="stat-box"><span>已收藏试验</span><strong>' + (prof.savedTrials || []).length + ' 项</strong><small>登记状态未核实</small></div>' +
       '</div>' +
     '</section>' +
@@ -444,35 +455,37 @@
         return String(b.date || '').localeCompare(String(a.date || ''))
       })
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>完整贫血、凝血、TDM 与内镜监测明细表</h2><p>仅显示公开记录；不同 carePhase / method / org 不跨组合并</p></div>' +
+        '<div class="card-head"><div><h2>完整酶学、标志物、SARA 与气道监测明细表</h2><p>仅显示公开记录；不同 carePhase / method / org 不跨组合并</p></div>' +
         '<button type="button" class="btn-primary" data-action="add-lab">＋ 录入新监测</button></div>' +
         '<div class="table-wrap"><table class="tbl"><thead><tr><th>日期</th><th>指标</th><th>数值</th><th>分轨阶段</th><th>方法/机构</th><th>备注</th></tr></thead><tbody>' +
         (rows.map(function (r) {
-          var def = metricByKey(r.metricKey)
-          return '<tr><td>' + esc(r.date || '—') + '</td><td>' + esc(def ? shortTitleOf(def) : r.metricKey) + '</td><td><b>' + fmtNum(r.value, def ? def.decimals : 1) + '</b> ' + esc(r.unit || '') + '</td><td>' + esc(r.carePhase || '—') + '</td><td>' + esc((r.method || '') + ' ' + (r.org || '')) + '</td><td>' + esc(r.note || '') + '</td></tr>'
+          var mk = r.metricKey || r.metric
+          var def = metricByKey(mk)
+          return '<tr><td>' + esc(r.date || '—') + '</td><td>' + esc(def ? shortTitleOf(def) : mk) + '</td><td><b>' + fmtNum(r.value, def ? def.decimals : 1) + '</b> ' + esc(r.unit || (def ? def.unit : '')) + '</td><td>' + esc(r.carePhase || '—') + '</td><td>' + esc((r.method || '') + ' ' + (r.org || '')) + '</td><td>' + esc(r.note || '') + '</td></tr>'
         }).join('') || '<tr><td colspan="6" class="muted">暂无监测记录</td></tr>') +
         '</tbody></table></div></section>'
     }
 
     if (sub === 'manage') {
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>录入与指标管理</h2><p>新增贫血铁蛋白、LIC 凝血、进食指脉氧、内镜病灶数或出血评分记录</p></div></div>' +
+        '<div class="card-head"><div><h2>录入与指标管理</h2><p>新增酶学/Lyso-GM/sNfL/AST/SARA 评分、进食指脉氧、月发作次数或体重 Z 评分记录</p></div></div>' +
         '<div class="grid-3">' +
-          '<button type="button" class="action-tile" data-action="add-lab"><strong>＋ 录入化验 / 内镜指标</strong><span>Hb、铁蛋白、血清 NfL、血清 AST、进食指脉氧、TG、病灶数</span></button>' +
-          '<button type="button" class="action-tile" data-action="add-bleed"><strong>＋ 记录出血与便潜血</strong><span>0–4 分离散量表、FIT 免疫法潜血、黑便或小肠套叠预警</span></button>' +
-          '<button type="button" class="action-tile" data-action="add-treatment"><strong>＋ 记录治疗事件</strong><span>Aqneursa / Miglustat、双气囊小肠镜硬化套扎、保肠外科、补铁输血、LMWH</span></button>' +
+          '<button type="button" class="action-tile" data-action="add-lab"><strong>＋ 录入化验 / 量表指标</strong><span>残余酶活性、Lyso-GM、sNfL、AST、SARA、SpO₂、发作次数、体重 Z 评分</span></button>' +
+          '<button type="button" class="action-tile" data-action="add-swallow"><strong>＋ 记录吞咽与进食脉氧</strong><span>IDDSI 稠度、半坐位体位、餐前/进食 SpO₂ 与呛咳吸痰记录</span></button>' +
+          '<button type="button" class="action-tile" data-action="add-treatment"><strong>＋ 记录治疗事件</strong><span>N-乙酰-L-亮氨酸、麦格司他 SRT、AAV 研究、抗惊厥、IDDSI/PEG</span></button>' +
         '</div>' +
       '</section>'
     }
 
     var groupDescs = {
-      anemia_iron: '慢性消化道隐匿失血头号防线：血红蛋白（Hb <80 g/L 重度贫血）与Lyso-GM 标志物（<15.0 ng/mL 绝对缺铁）',
-      lic_coag: '慢流速静脉畸形局部血管内凝血（LIC）：血清 NfL联合血浆血清 AST（<1.00 g/L 围操作期大出血危急红线）',
-      sirolimus_tdm: 'Aqneursa / Miglustat（Sirolimus）全血谷浓度（目标 5.0–15.0 ng/mL，>20.0 毒性红线）与月发作次数（>5.60 防胰腺炎）',
-      gi_burden: '内镜可视胃肠道病灶总数与消化道出血/便潜血评分（0–4 分离散节点，一图秀不连线）'
+      enzyme_substrate: '溶酶体酶学基线（β-Gal / Hex A）与血浆 Lyso-GM1/Lyso-GM2 底物负荷（LC-MS/MS 健康参考 <2.0 ng/mL）',
+      neuro_axon: '血清神经丝轻链（sNfL <10 pg/mL）与 AST 酶学联动（ALT 正常时孤立 AST 升高常见于本病，需与肝损伤鉴别）',
+      motor_swallow: 'SARA 运动共济失调评分（0–40 分离散节点，一图秀不连线）与进食指脉氧 SpO₂（<94% 警惕隐匿性误吸）',
+      seizure_nutrition: '月度惊吓肌阵挛/癫痫发作频次（单次 >5 分钟急救）与体重/BMI 年龄 Z 评分（<-2.0 SD 评估营养/PEG 支持）'
     }
 
-    return (data().METRIC_GROUPS || []).map(function (g) {
+    var groups = (data().METRIC_GROUPS && data().METRIC_GROUPS.length) ? data().METRIC_GROUPS : DEFAULT_GROUPS
+    return groups.map(function (g) {
       var defs = metricDefs().filter(function (m) { return m.category === g.key })
       return '<section class="card">' +
         '<div class="card-head"><div><h2>' + esc(g.title) + '</h2><p>' + esc(g.desc || groupDescs[g.key] || '') + '</p></div></div>' +
@@ -482,12 +495,12 @@
   }
 
   function swimColor(kind) {
-    if (kind === 'sirolimus') return '#1e5a8a'
-    if (kind === 'endoscopy_hemostasis') return '#2e74ab'
-    if (kind === 'bowel_sparing_surgery') return '#6d5aa6'
-    if (kind === 'iron_transfusion') return '#b36b12'
-    if (kind === 'lmwh_lic') return '#2d7d6b'
-    if (kind === 'cutaneous_sclero_laser') return '#4f6b82'
+    if (kind === 'nall') return '#1e5a8a'
+    if (kind === 'srt_miglustat' || kind === 'srt_investigational') return '#2e74ab'
+    if (kind === 'aav_gene_therapy') return '#6d5aa6'
+    if (kind === 'anti_seizure') return '#b36b12'
+    if (kind === 'airway_peg') return '#2d7d6b'
+    if (kind === 'rehab') return '#4f6b82'
     return '#30475e'
   }
 
@@ -509,13 +522,13 @@
       if (t.endDate && allDates.indexOf(t.endDate) < 0) allDates.push(t.endDate)
     })
     allDates.sort()
-    if (!allDates.length) allDates = [data().TODAY || '2026-11-25']
+    if (!allDates.length) allDates = [data().TODAY || '2026-11-26']
 
     var tMin = Date.parse(allDates[0] + 'T00:00:00')
     var tMax = Date.parse(allDates[allDates.length - 1] + 'T00:00:00')
     var tSpan = Math.max(86400000, tMax - tMin)
     var W = 820, H = 310
-    var padL = 46, padR = 72, padT = 64, padB = 34
+    var padL = 46, padR = 76, padT = 64, padB = 34
     var plotW = W - padL - padR
     var plotH = H - padT - padB
 
@@ -554,8 +567,9 @@
       var rows = s.rows
       if (!rows.length) return ''
       var vals = rows.map(function (r) { return Number(r.value) })
-      var minV = def.chartMode === 'discrete_node' ? 0 : Math.min.apply(null, vals)
-      var maxV = def.chartMode === 'discrete_node' ? 4 : Math.max.apply(null, vals)
+      var discrete = isDiscreteMetric(def)
+      var minV = discrete ? 0 : Math.min.apply(null, vals)
+      var maxV = discrete ? Math.max(40, Math.max.apply(null, vals)) : Math.max.apply(null, vals)
       var span = (maxV - minV) || 1
       var pts = rows.map(function (r) {
         var norm = (Number(r.value) - minV) / span
@@ -566,11 +580,11 @@
         }
       })
       var pathEl = ''
-      if (def.chartMode !== 'discrete_node' && pts.length >= 2) {
+      if (!discrete && pts.length >= 2) {
         pathEl = '<path class="curve-path" data-metric="' + esc(def.key) + '" d="' + smoothPath(pts) + '" fill="none" stroke="' + esc(def.color) + '" stroke-width="2.6" pathLength="1"/>'
       }
       var dotsEl = pts.map(function (pt, idx) {
-        var r = def.chartMode === 'discrete_node' ? 6 : 4.5
+        var r = discrete ? 6 : 4.5
         return '<circle class="chart-dot" cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="' + r + '" fill="' + esc(def.color) + '" stroke="#fff" stroke-width="1.5" data-pin-metric="' + esc(def.key) + '" data-pin-idx="' + idx + '"><title>' + esc(shortTitleOf(def) + ' ' + pt.row.date + ': ' + pt.row.value + ' ' + def.unit) + '</title></circle>'
       }).join('')
       var lastPt = pts[pts.length - 1]
@@ -584,6 +598,7 @@
       }
       return '<g data-series="' + esc(def.key) + '">' + pathEl + dotsEl + '</g>'
     }).join('')
+
     endCandidates.sort(function (a, b) { return a.y - b.y })
     for (var ei = 1; ei < endCandidates.length; ei++) {
       if (endCandidates[ei].y - endCandidates[ei - 1].y < 16) {
@@ -618,24 +633,14 @@
       if (!rs.length) return '<span><i style="background:' + esc(d.color) + '"></i><b>' + esc(shortTitleOf(d)) + '</b><em>暂无记录</em></span>'
       var vs = rs.map(function (r) { return Number(r.value) })
       var last = rs[rs.length - 1]
-      var lo = fmtNum(Math.min.apply(null, vs), d.decimals), hi = fmtNum(Math.max.apply(null, vs), d.decimals)
-      return '<span><i style="background:' + esc(d.color) + '"></i><b>' + esc(shortTitleOf(d)) + ' ' + esc(fmtNum(last.value, d.decimals)) + ' ' + esc(d.unit) + '</b><em>全期 ' + esc(lo) + '–' + esc(hi) + '（' + rs.length + '点' + (d.chartMode === 'discrete_node' ? ' · 离散不连线' : '') + '）</em></span>'
+      var discrete = isDiscreteMetric(d)
+      return '<span><i style="background:' + esc(d.color) + '"></i><b>' + esc(shortTitleOf(d)) + (discrete ? '（离散点）' : '') + '</b><em>' + fmtNum(Math.min.apply(null, vs), d.decimals) + ' ~ ' + fmtNum(Math.max.apply(null, vs), d.decimals) + ' ' + esc(d.unit) + ' · 最新 ' + fmtNum(last.value, d.decimals) + '</em></span>'
     }).join('') + '</div>'
 
-    var swimLegendHtml = (state.showEpisodes && (prof.treatments || []).length)
-      ? '<div class="swim-legend">' + (prof.treatments || []).map(function (t) {
-          var color = swimColor(t.courseKind)
-          return '<span><i style="background:' + color + '"></i>' + esc(t.title) + '（' + esc(t.startDate || '') + (t.endDate ? ' 至 ' + esc(t.endDate) : ' 至今') + '）</span>'
-        }).join('') + '</div>' : ''
-
-    var checks = defs.map(function (d) {
-      var checked = state.sel.indexOf(d.key) >= 0
-      return '<label class="chk-pill' + (checked ? ' on' : '') + '">' +
-        '<input type="checkbox" data-pick-metric="' + esc(d.key) + '"' + (checked ? ' checked' : '') + '>' +
-        '<span class="dot" style="background:' + esc(d.color) + '"></span>' +
-        '<span>' + esc(shortTitleOf(d)) + (d.chartMode === 'discrete_node' ? '（离散）' : '') + '</span>' +
-      '</label>'
-    }).join('')
+    var chipsHtml = '<div class="metric-chips">' + defs.map(function (d) {
+      var on = state.sel.indexOf(d.key) >= 0
+      return '<button type="button" class="chip' + (on ? ' active' : '') + '" data-toggle-metric="' + esc(d.key) + '"><i style="background:' + esc(d.color) + '"></i>' + esc(shortTitleOf(d)) + '</button>'
+    }).join('') + '</div>'
 
     var pinBox = ''
     if (state.pinnedPoint) {
@@ -644,80 +649,81 @@
     }
 
     return '<section class="card">' +
-      '<div class="card-head"><div><h2>多指标病情一图秀</h2><p>各指标按全期范围独立归一化（0–100% 相对走势），顶部泳道展示Aqneursa / Miglustat / 吞咽康复 / 抗肌阵挛 / 气道护理；SARA 评分（SARA_MOTOR_SCORE）仅画离散圆点不连线</p></div>' +
+      '<div class="card-head"><div><h2>多指标全期一图秀（各自独立归一化 · 顶部治疗泳道）</h2><p>点击图上圆点可固定详情；SARA 运动共济评分仅画离散圆点不连线；不同机构/方法仅作时间对齐观察</p></div>' +
       '<div class="toolbar">' +
-        '<select id="chart-range" aria-label="时间窗">' +
+        '<select id="range-select" aria-label="时间窗">' +
           '<option value="all"' + (state.range === 'all' ? ' selected' : '') + '>全部时间</option>' +
           '<option value="1y"' + (state.range === '1y' ? ' selected' : '') + '>近 1 年</option>' +
-          '<option value="6m"' + (state.range === '6m' ? ' selected' : '') + '>近 6 个月</option>' +
-          '<option value="3m"' + (state.range === '3m' ? ' selected' : '') + '>近 3 个月</option>' +
+          '<option value="6m"' + (state.range === '6m' ? ' selected' : '') + '>近 6 月</option>' +
+          '<option value="3m"' + (state.range === '3m' ? ' selected' : '') + '>近 3 月</option>' +
         '</select>' +
-        '<label class="chk-pill' + (state.showEpisodes ? ' on' : '') + '"><input type="checkbox" id="toggle-episodes"' + (state.showEpisodes ? ' checked' : '') + '><span>显示治疗泳道</span></label>' +
+        '<label class="chk"><input type="checkbox" id="chk-episodes"' + (state.showEpisodes ? ' checked' : '') + '> 显示治疗泳道</label>' +
       '</div></div>' +
-      '<div class="metric-picker">' + checks + '</div>' +
-      legendHtml +
-      '<div class="chart-wrap"><svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="神经节苷脂贮积症多指标一图秀">' +
-        swimHtml + gridHtml + curvesHtml + axisHtml +
+      chipsHtml +
+      '<div class="chart-wrap"><svg class="one-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="GM1/GM2 神经节苷脂贮积症多指标一图秀">' +
+        gridHtml + swimHtml + curvesHtml + axisHtml +
       '</svg></div>' +
-      '<p class="chart-note">↑ 每条数值线按该指标全期范围独立归一化（0–100%），不代表不同指标数值可比；点击圆点可固定查看来源</p>' +
-      pinBox +
-      swimLegendHtml +
+      legendHtml + pinBox +
     '</section>'
   }
 
   function renderTimeline(prof, sub) {
     if (sub === 'tracks') {
-      var bleedRows = labsFor(prof, 'SARA_MOTOR_SCORE', 'all')
+      var saraRows = labsFor(prof, 'SARA_MOTOR_SCORE', 'all')
+      var seizureRows = filterPublicRecords(prof.seizureLogs)
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>SARA 运动共济评分轨（离散节点）</h2><p>SARA_MOTOR_SCORE 为 0–4 分离散状态量表，不在曲线上强行连续插值</p></div></div>' +
-        '<ul class="list">' + (bleedRows.map(function (r) {
-          return '<li><div><strong>' + esc(r.date) + ' · ' + esc(r.value) + ' 分</strong><small>' + esc(r.note || r.carePhase || '') + '</small></div></li>'
-        }).join('') || '<li class="muted">暂无出血自评记录</li>') + '</ul>' +
+        '<div class="card-head"><div><h2>SARA 运动共济失调评分（0–40 分离散轨）与惊吓肌阵挛记录</h2><p>SARA 评分严格作为离散等级节点展示，不做平滑插值；发作日记辅助排查声响惊吓诱因</p></div></div>' +
+        '<ul class="list">' + (saraRows.map(function (r) {
+          return '<li><div><strong>' + esc(r.date) + ' · SARA 评分 ' + fmtNum(r.value, 1) + ' / 40 分</strong><small>' + esc(r.org || '') + ' · ' + esc(r.note || '') + '</small></div></li>'
+        }).join('') || '<li class="muted">暂无 SARA 评分记录</li>') + '</ul>' +
+        '<h3 class="sub-h3">惊吓肌阵挛与癫痫事件轨迹</h3>' +
+        '<ul class="list">' + (seizureRows.map(function (sz) {
+          return '<li><div><strong>' + esc(sz.occurredOn) + ' · ' + esc(sz.seizureType) + (sz.acousticTriggerFlag ? ' · 声响惊吓诱发' : '') + '</strong><small>持续 ' + esc(sz.durationSec != null ? sz.durationSec + ' 秒' : '—') + ' · 急救：' + esc(sz.rescueMedUsed || '未用') + ' · ' + esc(sz.note || '') + '</small></div></li>'
+        }).join('') || '<li class="muted">暂无发作轨迹</li>') + '</ul>' +
       '</section>'
     }
     return renderOneChart(prof)
   }
 
   function renderTreatment(prof, sub) {
-    var gen = (prof.genetics && prof.genetics[0]) || {}
-    var cut = gen.cutaneousDistribution || {}
-    var ti = gen.transfusionIron || {}
+    var gen = (prof.ganglioGenetics && prof.ganglioGenetics[0]) || {}
     var addBtn = '<button type="button" class="btn-primary" data-action="add-treatment">＋ 记录新治疗事件</button>'
 
     if (sub === 'genetics') {
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>GLB1 / HEXA / HEXB 溶酶体酶活性与基因分型原话</h2><p>工作台仅照录白细胞/成纤维细胞酶活性测定、双等位基因突变及眼底樱桃红斑检查原话</p></div>' + addBtn + '</div>' +
+        '<div class="card-head"><div><h2>GLB1 / HEXA / HEXB / GM2A 溶酶体酶活性与基因分型原话</h2><p>工作台仅照录白细胞/成纤维细胞酶活性测定、双等位基因突变及防漏诊底物（MUGS）原话</p></div>' + addBtn + '</div>' +
         '<div class="kv-grid">' +
-          '<div><span>检测标本来源</span><strong>' + esc(gen.sampleSource || '待补充') + '</strong></div>' +
-          '<div><span>TEK / TIE2 双突变位点</span><strong>' + esc(gen.tekVariantText || '待补充') + '</strong></div>' +
-          '<div><span>等位基因突变频率（VAF）</span><strong>' + esc(gen.vafPct != null ? gen.vafPct + '%' : '未检出/待补充') + '</strong></div>' +
-          '<div><span>皮肤静脉畸形分布</span><strong>' + esc((cut.sites || []).join('、') || '待补充') + (cut.approxCount != null ? '（约 ' + cut.approxCount + ' 枚）' : '') + '</strong></div>' +
-          '<div><span>胃肠道受累节段</span><strong>' + esc((gen.giSegments || []).join('、') || '待补充') + '</strong></div>' +
-          '<div><span>历史最低 Hb / 累计输血</span><strong>' + esc(ti.baselineLowestHb != null ? ti.baselineLowestHb + ' g/L' : '—') + ' / ' + esc(ti.lifetimeRbcUnits != null ? ti.lifetimeRbcUnits + ' U' : '0 U') + '</strong></div>' +
+          '<div><span>神经节苷脂谱系</span><strong>' + esc(gen.ganglioType || '待补充') + ' · ' + esc(gen.clinicalOnsetForm || '') + '</strong></div>' +
+          '<div><span>致病基因与染色体定位</span><strong>' + esc(gen.causalGene || '待补充') + '</strong></div>' +
+          '<div><span>双等位基因突变（HGVS）</span><strong>' + esc((gen.allele1Variant || '待补充') + (gen.allele2Variant ? ' / ' + gen.allele2Variant : '')) + '</strong></div>' +
+          '<div><span>家系顺反式验证</span><strong>' + esc(gen.zygosityNote || '待补充') + '</strong></div>' +
+          '<div><span>测定酶与底物</span><strong>' + esc(gen.enzymeName || '待补充') + '（' + esc(gen.enzymeSubstrate || '常规底物') + '）</strong></div>' +
+          '<div><span>实测值与残余活性</span><strong>' + esc(gen.enzymeValueText || '—') + (gen.residualPct != null ? '（' + gen.residualPct + '%）' : '') + '</strong></div>' +
         '</div>' +
-        '<div class="quote-box"><strong>测序方法与受累脏器备注：</strong>' + esc(gen.sequencingMethodText || '暂无测序说明') + ' · 肠外受累：' + esc((gen.extraGiOrgans || ['none']).join('、')) + '</div>' +
+        '<div class="quote-box"><strong>遗传代谢/神经科医生原话：</strong>' + esc(gen.doctorVerbatim || '暂无医生原话记录') + '</div>' +
         '<div class="card-foot-actions">' + addBtn + '</div>' +
       '</section>'
     }
 
-    if (sub === 'gi_endoscopy') {
-      var list = prof.giEndoscopyAssessments || []
+    if (sub === 'neuro_mri') {
+      var list = prof.neuroAssessments || []
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>小肠胶囊内镜（VCE）与双气囊小肠镜（DBE）评估记录</h2><p>清点胃、十二指肠、空肠、回肠及结直肠静脉畸形病灶数与最大径；原话照录内镜报告结论</p></div>' + addBtn + '</div>' +
-        '<ul class="list">' + (list.map(function (ea) {
-          return '<li><div><strong>' + esc(ea.assessedOn) + ' · ' + esc(ea.modality) + ' · 可视病灶 ' + esc(ea.lesionCount != null ? ea.lesionCount + ' 个' : '—') + (ea.largestLesionMm != null ? '（最大 ' + ea.largestLesionMm + ' mm）' : '') + (ea.activeBleedFlag ? ' · ⚠ 活动性渗血' : '') + '</strong>' +
-            '<small>受累节段：' + esc((ea.giSegments || []).join('、')) + ' · ' + esc(ea.endoscopyNoteVerbatim || '') + '</small></div></li>'
-        }).join('') || '<li class="muted">暂无内镜评估记录</li>') + '</ul>' +
+        '<div class="card-head"><div><h2>眼底樱桃红斑、头颅 MRI/MRS 与视频吞咽造影 (VFSS) 评估记录</h2><p>原话照录眼科黄斑、丘脑/小脑萎缩影像、脊柱骨骼与吞咽气道通路基线</p></div>' + addBtn + '</div>' +
+        '<ul class="list">' + (list.map(function (na) {
+          return '<li><div><strong>' + esc(na.assessedOn) + ' · ' + esc(na.modality) + ' · 气道通路：' + esc(na.bulbarAirwayStatus || '待补充') + '</strong>' +
+            '<small>眼底：' + esc(na.cherryRedSpot || '—') + ' · MRI：' + esc(na.mriCerebellarThalamic || '—') + ' · VFSS/骨骼：' + esc(na.vfssSwallowNote || na.skeletalCardiacNote || '—') + '</small>' +
+            '<small>医生原话：' + esc(na.doctorVerbatim || '—') + '</small></div></li>'
+        }).join('') || '<li class="muted">暂无神经眼科与影像评估记录</li>') + '</ul>' +
         '<div class="card-foot-actions">' + addBtn + '</div>' +
       '</section>'
     }
 
     var trs = prof.treatments || []
     return '<section class="card">' +
-      '<div class="card-head"><div><h2>N-乙酰-L-亮氨酸（Aqneursa）、底物减少（Miglustat）、抗癫痫与吞咽气道护理历程</h2><p>记录 mTOR 靶向治疗、双气囊小肠镜聚多卡醇硬化/尼龙绳套扎、保肠外科楔形切除、补铁输血与 LMWH 桥接，自动同步一图秀泳道</p></div>' + addBtn + '</div>' +
+      '<div class="card-head"><div><h2>N-乙酰-L-亮氨酸、底物减少疗法 (SRT)、抗惊厥与气道营养干预历程</h2><p>记录细胞代谢调节、麦格司他/Nizubaglustat、AAV 基因研究、抗惊厥与 IDDSI/PEG 干预，自动同步一图秀泳道</p></div>' + addBtn + '</div>' +
       '<ul class="list">' + (trs.map(function (t) {
         return '<li><div><strong>' + esc(t.title) + '</strong> <span class="tag">' + esc(t.statusText || t.courseKind) + '</span>' +
-          '<small>' + esc(t.startDate) + (t.endDate ? ' ～ ' + esc(t.endDate) : ' 至今') + ' · ' + esc(t.regimenText || '') + ' · ' + esc(t.org || '') + '</small></div></li>'
+          '<small>' + esc(t.startDate) + (t.endDate ? ' ～ ' + esc(t.endDate) : ' 至今') + ' · ' + esc(t.regimenText || '') + (t.safetyCheckNote ? ' · 安全核对：' + esc(t.safetyCheckNote) : '') + '</small></div></li>'
       }).join('') || '<li class="muted">暂无治疗事件，点击右上角或底部按钮新增</li>') + '</ul>' +
       '<div class="quote-box"><strong>医生行动计划（原话照录）：</strong>' + esc(prof.actionPlan || '尚未录入医生行动计划原文') + '</div>' +
       '<div class="card-foot-actions">' + addBtn + '</div>' +
@@ -725,48 +731,48 @@
   }
 
   function renderCare(prof, sub) {
-    if (sub === 'lic_coag') {
-      var lics = filterPublicRecords(prof.licCoagLogs)
+    if (sub === 'seizure_myoclonus') {
+      var szs = filterPublicRecords(prof.seizureLogs)
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>局部血管内凝血（LIC）与围内镜 LMWH 桥接防线</h2><p>任何内镜硬化套扎或外科手术前必查 血清 NfL与血清 AST（&lt;1.00 g/L 为重度消耗性 LIC 大出血危急红线）</p></div>' +
-        '<button type="button" class="btn-primary" data-action="add-lic">＋ 记录 LIC 凝血</button></div>' +
-        '<ul class="list">' + (lics.map(function (c) {
-          return '<li><div><strong>' + esc(c.loggedOn) + ' · 血清 NfL ' + esc(c.dDimerFeu != null ? c.dDimerFeu + ' μg/mL' : '—') + ' · 血清 AST ' + esc(c.fibrinogenGl != null ? c.fibrinogenGl + ' g/L' : '—') + (c.periProcFlag ? ' · 围操作期' : '') + '</strong>' +
-            '<small>抗凝方案：' + esc(c.anticoagRegimenText || '无') + ' · 出血/静脉石：' + esc(c.bleedingNote || '平稳') + '</small></div></li>'
-        }).join('') || '<li class="muted">暂无 LIC 凝血日志</li>') + '</ul></section>'
+        '<div class="card-head"><div><h2>听觉惊吓肌阵挛与癫痫发作日记</h2><p>排查声响/触碰惊吓诱因；警惕卡马西平/奥卡西平/苯妥英加重肌阵挛；单次发作 &gt;5 分钟按医嘱急救并呼叫 120</p></div>' +
+        '<button type="button" class="btn-primary" data-action="add-seizure">＋ 记录发作/惊吓事件</button></div>' +
+        '<ul class="list">' + (szs.map(function (sz) {
+          return '<li><div><strong>' + esc(sz.occurredOn) + ' · ' + esc(sz.seizureType) + (sz.acousticTriggerFlag ? ' · 声响诱发' : '') + (sz.monthlyCountEst != null ? ' · 当月约 ' + sz.monthlyCountEst + ' 次' : '') + '</strong>' +
+            '<small>持续：' + esc(sz.durationSec != null ? sz.durationSec + ' 秒' : '—') + ' · 急救用药：' + esc(sz.rescueMedUsed || '未用') + ' · ' + esc(sz.note || '') + '</small></div></li>'
+        }).join('') || '<li class="muted">暂无惊吓肌阵挛与癫痫日志</li>') + '</ul></section>'
     }
-    if (sub === 'sirolimus_tdm') {
-      var sirs = filterPublicRecords(prof.sirolimusTdmLogs)
+    if (sub === 'srt_nall_safety') {
+      var srs = filterPublicRecords(prof.srtNallLogs)
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>吞咽防误吸肺炎与指脉氧 SpO₂ 气道专护</h2><p>清晨服药前 30 分钟内采血（目标窗 5.0–15.0 ng/mL）；监测月发作次数与口腔溃疡，发热感染期沟通暂缓，严禁西柚汁及减毒活疫苗</p></div>' +
-        '<button type="button" class="btn-primary" data-action="add-lab">＋ 记录谷浓度/血脂</button></div>' +
-        '<ul class="list">' + (sirs.map(function (sr) {
-          return '<li><div><strong>' + esc(sr.assessedOn) + ' · 谷浓度 ' + esc(sr.troughNgMl != null ? sr.troughNgMl + ' ng/mL' : '—') + (sr.triglyceridesMmol != null ? ' · TG ' + sr.triglyceridesMmol + ' mmol/L' : '') + '</strong>' +
-            '<small>方案：' + esc(sr.doseRegimenText || '—') + ' · 口腔黏膜：' + esc(sr.stomatitisNote || '平稳') + ' · 感染/疫苗/PCP：' + esc((sr.infectionVaxNote || '') + ' ' + (sr.pcpProphylaxisNote || '')) + '</small></div></li>'
-        }).join('') || '<li class="muted">暂无Aqneursa / Miglustat TDM 日志</li>') + '</ul></section>'
+        '<div class="card-head"><div><h2>SRT 胃肠耐受、N-乙酰-L-亮氨酸与 LOTS 精神科安全核对</h2><p>麦格司他需核对低双糖饮食防渗透性腹泻；N-乙酰-L-亮氨酸严禁同服外消旋 DL-亮氨酸（眩晕停）；LOTS 慎用氟哌啶醇及 TCAs</p></div>' +
+        '<button type="button" class="btn-primary" data-action="add-srt-safety">＋ 记录耐受与安全核对</button></div>' +
+        '<ul class="list">' + (srs.map(function (sr) {
+          return '<li><div><strong>' + esc(sr.loggedOn) + ' · ' + esc(sr.regimenName) + (sr.stoolFreqPerDay != null ? ' · 大便 ' + sr.stoolFreqPerDay + ' 次/日' : '') + '</strong>' +
+            '<small>低双糖饮食：' + (sr.lowDisaccharideDiet ? '已执行' : '未涉及/待核') + ' · 排斥 DL-亮氨酸：' + (sr.dlLeucineExcludedCheck ? '已核对' : '待核对') + ' · ' + esc(sr.tremorNeuropathyNote || sr.note || '') + '</small></div></li>'
+        }).join('') || '<li class="muted">暂无 SRT / N-乙酰-L-亮氨酸安全核对日志</li>') + '</ul></section>'
     }
-    if (sub === 'iron_transfusion') {
-      var irons = filterPublicRecords(prof.ironTransfusionLogs)
+    if (sub === 'nutrition_peg') {
+      var nus = filterPublicRecords(prof.nutritionLogs)
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>补铁方案与红细胞输注支持记录</h2><p>口服铁剂使大便呈黑绿色时宜用免疫法便潜血（FIT）判别；静脉羧基麦芽糖铁需关注血磷，追踪脱输血时长</p></div>' +
-        '<button type="button" class="btn-primary" data-action="add-treatment">＋ 记录补铁/输血</button></div>' +
-        '<ul class="list">' + (irons.map(function (ir) {
-          return '<li><div><strong>' + esc(ir.loggedOn) + ' · ' + esc(ir.regimenOrUnits || ir.supportKind) + '</strong>' +
-            '<small>干预前 Hb ' + esc(ir.preHbGl != null ? ir.preHbGl + ' g/L' : '—') + ' → 干预后 ' + esc(ir.postHbGl != null ? ir.postHbGl + ' g/L' : '—') + ' · 铁蛋白 ' + esc(ir.ferritinNgMl != null ? ir.ferritinNgMl + ' ng/mL' : '—') + ' · ' + esc(ir.fitNote || '') + '</small></div></li>'
-        }).join('') || '<li class="muted">暂无补铁或输血记录</li>') + '</ul></section>'
+        '<div class="card-head"><div><h2>体重 Z 评分与经皮胃造瘘术 (PEG) 护理记录</h2><p>追踪 WEIGHT_Z_SCORE（&lt;-2.0 SD 需多学科评估高能量配方或 PEG 置管保护）；PEG 每次喂养前后温水冲管保持皮肤干燥</p></div>' +
+        '<button type="button" class="btn-primary" data-action="add-nutrition">＋ 记录体重/PEG 护理</button></div>' +
+        '<ul class="list">' + (nus.map(function (nu) {
+          return '<li><div><strong>' + esc(nu.loggedOn) + ' · 体重 ' + esc(nu.weightKg != null ? nu.weightKg + ' kg' : '—') + ' · Z 评分 ' + esc(nu.weightZScore != null ? nu.weightZScore + ' SD' : '—') + '</strong>' +
+            '<small>通路：' + esc(nu.pegTubeStatus || '—') + ' · 能量：' + esc(nu.kcalPerDay != null ? nu.kcalPerDay + ' kcal/d' : '—') + ' · ' + esc(nu.stomaSkinNote || nu.note || '') + '</small></div></li>'
+        }).join('') || '<li class="muted">暂无营养与 PEG 护理日志</li>') + '</ul></section>'
     }
-    var bleeds = filterPublicRecords(prof.giBleedLogs)
+    var sws = filterPublicRecords(prof.swallowLogs)
     return '<section class="card">' +
-      '<div class="card-head"><div><h2>误吸性肺炎、惊厥持续状态与营养体重预警</h2><p>突发阵发性剧烈腹痛、呕吐、果酱样血便或连续柏油黑便伴心悸气促须立即急诊排查小肠套叠或活动性大出血</p></div>' +
-      '<button type="button" class="btn-primary" data-action="add-bleed">＋ 记录出血与便潜血</button></div>' +
-      '<ul class="list">' + (bleeds.map(function (b) {
-        return '<li><div><strong>' + esc(b.loggedOn) + ' · 出血评分 ' + esc(b.bleedScore != null ? b.bleedScore + ' 分' : '—') + (b.intussusceptionFlag ? ' · ⚠ 疑似肠套叠' : '') + (b.transfusionUnits ? ' · 输血 ' + b.transfusionUnits + ' U' : '') + '</strong>' +
-          '<small>' + esc(b.stoolColorNote || '') + ' · ' + esc(b.note || '') + '</small></div></li>'
-      }).join('') || '<li class="muted">暂无出血与便潜血日志</li>') + '</ul></section>'
+      '<div class="card-head"><div><h2>吞咽安全、IDDSI 增稠与隐匿性误吸指脉氧 SpO₂ 守护</h2><p>进食 SpO₂ &lt;94% 或较餐前下降 ≥3% 警惕隐匿性误吸；≤90% 立即停喂、侧卧吸痰并急诊就医！严禁平卧灌喂稀水</p></div>' +
+      '<button type="button" class="btn-primary" data-action="add-swallow">＋ 记录进食脉氧/呛咳</button></div>' +
+      '<ul class="list">' + (sws.map(function (s) {
+        return '<li><div><strong>' + esc(s.loggedOn) + ' · ' + esc(s.iddsiLevel || '常规进食') + ' · 进食 SpO₂ ' + esc(s.feedingSpo2 != null ? s.feedingSpo2 + '%' : '—') + (s.coughChokeFlag ? ' · ⚠ 呛咳/湿浊音' : '') + '</strong>' +
+          '<small>体位/通路：' + esc(s.feedingRoute || '—') + ' · 耗时 ' + esc(s.mealDurationMin != null ? s.mealDurationMin + ' 分钟' : '—') + ' · 吸痰 ' + esc(s.suctionCount || 0) + ' 次 · ' + esc(s.note || '') + '</small></div></li>'
+      }).join('') || '<li class="muted">暂无吞咽与气道安全日志</li>') + '</ul></section>'
   }
 
   function renderTrials(prof, sub) {
-    var meta = data().TRIAL_SNAPSHOT_META || { snapshotDate: '2026-11-25', totalCount: 37 }
+    var meta = data().TRIAL_SNAPSHOT_META || { snapshotDate: '2026-11-26', totalCount: 42 }
     var allRecords = state.trialRecords || data().TRIAL_SAMPLES || []
     var total = state.trialSnapshotTotal || meta.totalCount || allRecords.length
     var savedIds = (prof.savedTrials || []).map(function (t) { return t.nctId })
@@ -775,22 +781,28 @@
     var kw = String(state.trialKw || '').trim().toLowerCase()
     var prefs = { type: state.trialType, region: state.trialRegion, subtype: state.trialSubtype }
 
-    var matcher = global.BrbnsTrialMatch
+    var matcher = global.TRIAL_MATCH
     var list = allRecords.filter(function (r) {
       if (sub === 'saved' && !savedSet.has(r.nctId)) return false
       if (kw && JSON.stringify(r).toLowerCase().indexOf(kw) < 0) return false
+      if (state.trialSubtype && state.trialSubtype !== 'all') {
+        var hay = JSON.stringify(r).toLowerCase()
+        if (state.trialSubtype === 'gm1_glb1' && hay.indexOf('gm1') < 0 && hay.indexOf('glb1') < 0) return false
+        if (state.trialSubtype === 'gm2_hexa_hexb' && hay.indexOf('gm2') < 0 && hay.indexOf('tay') < 0 && hay.indexOf('sandhoff') < 0) return false
+        if (state.trialSubtype === 'srt_nall' && hay.indexOf('miglustat') < 0 && hay.indexOf('nizubaglustat') < 0 && hay.indexOf('venglustat') < 0 && hay.indexOf('leucine') < 0 && hay.indexOf('ib1001') < 0) return false
+        if (state.trialSubtype === 'aav_gene' && hay.indexOf('aav') < 0 && hay.indexOf('gene') < 0) return false
+      }
       return true
     }).map(function (r) {
-      var items = matcher ? matcher.items(r, prefs) : []
-      var sc = matcher ? matcher.score(items) : { pct: null, ok: 0, m: 0, unknown: 1, tier: '需补充信息' }
-      return { r: r, items: items, sc: sc }
+      var sc = matcher ? matcher.score(r, prefs) : { items: [], pct: null, matched: 0, checked: 0, unknown: 1, tier: '需补充信息' }
+      return { r: r, items: sc.items || [], sc: sc }
     }).filter(function (entry) {
       if (sub === 'match' && entry.sc.pct === 0 && entry.sc.tier === '硬性条件不满足') return false
       return true
     }).slice(0, 30)
 
     var toolbar = '<div class="toolbar">' +
-      '<input type="search" id="trial-kw" value="' + esc(state.trialKw) + '" placeholder="检索 NCT 号 / GM1/GM2 神经节苷脂贮积症 / Sirolimus / Everolimus / Endoscopic / China">' +
+      '<input type="search" id="trial-kw" value="' + esc(state.trialKw) + '" placeholder="检索 NCT 号 / GM1 / GM2 / Tay-Sachs / Sandhoff / Nizubaglustat / IB1001 / AAV">' +
       '<select id="trial-type" aria-label="研究类型">' +
         '<option value="all"' + (state.trialType === 'all' ? ' selected' : '') + '>全部研究类型</option>' +
         '<option value="interventional"' + (state.trialType === 'interventional' ? ' selected' : '') + '>干预性研究</option>' +
@@ -801,10 +813,11 @@
         '<option value="china"' + (state.trialRegion === 'china' ? ' selected' : '') + '>优先中国/港澳台中心</option>' +
       '</select>' +
       '<select id="trial-subtype" aria-label="临床情景">' +
-        '<option value="all"' + (state.trialSubtype === 'all' ? ' selected' : '') + '>按档案情景（GM1/GM2 神经节苷脂贮积症）</option>' +
-        '<option value="brbns_sirolimus_mtor"' + (state.trialSubtype === 'brbns_sirolimus_mtor' ? ' selected' : '') + '>Aqneursa / Miglustat / 依维莫司 / TIE2-mTOR 靶向</option>' +
-        '<option value="brbns_gi_endoscopy"' + (state.trialSubtype === 'brbns_gi_endoscopy' ? ' selected' : '') + '>胃肠道脉管畸形与小肠出血内镜干预</option>' +
-        '<option value="brbns_lic_coag"' + (state.trialSubtype === 'brbns_lic_coag' ? ' selected' : '') + '>静脉畸形合并 LIC 凝血与抗凝研究</option>' +
+        '<option value="all"' + (state.trialSubtype === 'all' ? ' selected' : '') + '>按档案情景（全部 GM1/GM2 研究）</option>' +
+        '<option value="gm1_glb1"' + (state.trialSubtype === 'gm1_glb1' ? ' selected' : '') + '>GM1 神经节苷脂贮积症 (GLB1)</option>' +
+        '<option value="gm2_hexa_hexb"' + (state.trialSubtype === 'gm2_hexa_hexb' ? ' selected' : '') + '>GM2 Tay-Sachs / Sandhoff</option>' +
+        '<option value="srt_nall"' + (state.trialSubtype === 'srt_nall' ? ' selected' : '') + '>N-乙酰-L-亮氨酸 / 底物减少剂 (AZ-3102 / Miglustat)</option>' +
+        '<option value="aav_gene"' + (state.trialSubtype === 'aav_gene' ? ' selected' : '') + '>AAV 中枢/静脉基因替代治疗</option>' +
       '</select>' +
     '</div>'
 
@@ -818,8 +831,8 @@
       var evHtml = entry.items.map(function (it) {
         return '<li><span class="ev-st">' + esc(it.state) + '</span><div><strong>' + esc(it.label) + '</strong><small>' + esc(it.got) + '</small></div></li>'
       }).join('')
-      var purposeTxt = r.purposeSummary || r.purpose || ('评估 ' + ((r.interventions && r.interventions.length) ? r.interventions.join(' / ') : '研究干预方案') + ' 在 GM1/GM2 神经节苷脂贮积症 或慢流速静脉/胃肠道脉管畸形中的安全性与临床结局（以官方登记页为准）')
-      var routeTxt = r.routeSummary || r.route || (r.rawStudyType === 'OBSERVATIONAL' ? '非干预性随访观察与影像/凝血常规评估' : '见官方登记页给药或干预方式说明（口服Aqneursa / Miglustat/依维莫司/外用凝胶/小肠镜治疗/抗凝等）')
+      var purposeTxt = r.purposeSummary || r.purpose || ('评估 ' + ((r.interventions && r.interventions.length) ? r.interventions.join(' / ') : '研究干预方案') + ' 在 GM1/GM2 神经节苷脂贮积症中的安全性与神经功能结局（以官方登记页为准）')
+      var routeTxt = r.routeSummary || r.route || (r.rawStudyType === 'OBSERVATIONAL' ? '非干预性自然史随访观察与生物标志物评估' : '见官方登记页给药方式说明（口服小分子 / 静脉或脑池/鞘内 AAV 等）')
       var regTxt = r.regimenSummary || r.regimenAndKeyCriteria || ('干预/药物：' + ((r.interventions && r.interventions.length) ? r.interventions.join('、') : '见原登记页') + '；具体入排标准见下方三态证据链')
 
       return '<article class="trial-card">' +
@@ -842,7 +855,7 @@
           '<small>登记字段符合度</small>' +
           '<b>' + esc(pctText) + '</b>' +
           '<small>' + esc(stars + ' · ' + sc.tier) + '</small>' +
-          '<small>' + esc(sc.ok + ' / ' + sc.m + ' 项对得上') + '</small>' +
+          '<small>' + esc(sc.matched + ' / ' + sc.checked + ' 项对得上') + '</small>' +
           '<small>待确认 ' + esc(sc.unknown) + ' 项</small>' +
           '<small>不是入组资格 · 未核实</small>' +
         '</div>' +
@@ -859,7 +872,7 @@
   function renderRecords(prof, sub) {
     if (sub === 'mineru') {
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>MinerU 文档解析闭环</h2><p>上传病灶组织 TEK(TIE2) 测序报告、胶囊/双气囊小肠镜报告及血常规/铁蛋白/凝血/TDM 化验单 PDF，抽取后进入待核对候选队列，人工确认才落库</p></div></div>' +
+        '<div class="card-head"><div><h2>MinerU 文档解析闭环</h2><p>上传 GLB1/HEXA/HEXB/GM2A 基因与酶学报告、血浆 Lyso-GM/sNfL 质谱报告、头颅 MRI 或吞咽造影报告 PDF，抽取后进入待核对候选队列，人工确认才落库</p></div></div>' +
         '<p class="muted">当前 Token 状态：' + (state.mineruConfigured ? '已配置（' + esc(state.mineruMasked) + '）' : '未配置（可在「本机设置 → MinerU 文档解析」保存）') + '</p>' +
         '<div class="toolbar">' +
           '<input type="file" id="mineru-file" accept=".pdf,.png,.jpg,.jpeg">' +
@@ -900,13 +913,13 @@
     if (sub === 'hospitals') {
       var hosps = prof.hospitals || []
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>就诊医院与多学科团队</h2><p>记录消化内镜中心、血管畸形外科、血液凝血科与儿科随访信息</p></div>' +
+        '<div class="card-head"><div><h2>就诊医院与多学科团队</h2><p>记录遗传代谢科、小儿/成人神经内科、吞咽康复科与临床营养随访信息</p></div>' +
         '<button type="button" class="btn-primary" data-action="add-hospital">＋ 添加医院</button></div>' +
         '<ul class="list">' + (hosps.map(function (h) {
           return '<li><div><strong>' + esc(h.name) + '</strong><small>' + esc(h.dept || '') + ' · ' + esc(h.contact || '') + '</small></div></li>'
         }).join('') || '<li class="muted">暂无医院登记</li>') + '</ul></section>'
     }
-    var preps = filterPublicRecords(prof.visitPrep)
+    var preps = filterPublicRecords(prof.questions || prof.visitPrep)
     return '<section class="card">' +
       '<div class="card-head"><div><h2>复诊问题清单与脱敏导出</h2><p>已自动排除全部私密记录（filterPublicRecords）</p></div>' +
       '<div class="toolbar">' +
@@ -914,7 +927,7 @@
         '<button type="button" class="btn-ghost" data-action="draft-visit">送到 AI 整理</button>' +
       '</div></div>' +
       '<ul class="list">' + (preps.map(function (v) {
-        return '<li><div><strong>' + esc(v.content) + '</strong><small>' + esc(v.sourceRef || '') + ' · ' + esc(v.addedOn || '') + '</small></div></li>'
+        return '<li><div><strong>' + esc(v.text || v.content) + '</strong><small>' + esc(v.sourceRef || '') + ' · ' + esc(v.addedOn || '') + '</small></div></li>'
       }).join('') || '<li class="muted">暂无待问问题</li>') + '</ul></section>'
   }
 
@@ -933,9 +946,9 @@
       return '<section class="card">' +
         '<div class="card-head"><div><h2>临床试验快照状态</h2><p>离线快照来源与条数说明</p></div></div>' +
         '<div class="kv-grid">' +
-          '<div><span>快照日期</span><strong>' + esc(meta.snapshotDate || '2026-11-25') + '</strong></div>' +
-          '<div><span>去重入库条数</span><strong>' + esc(state.trialSnapshotTotal || meta.totalCount || 37) + ' 条</strong></div>' +
-          '<div><span>中国研究中心</span><strong>' + esc(meta.chinaSiteCount || 6) + ' 条</strong></div>' +
+          '<div><span>快照日期</span><strong>' + esc(meta.snapshotDate || '2026-11-26') + '</strong></div>' +
+          '<div><span>去重入库条数</span><strong>' + esc(state.trialSnapshotTotal || meta.totalCount || 42) + ' 条</strong></div>' +
+          '<div><span>研究类型</span><strong>干预性 24 条 · 观察性 18 条</strong></div>' +
           '<div><span>数据源</span><strong>' + esc(meta.source || 'ClinicalTrials.gov API v2') + '</strong></div>' +
         '</div>' +
       '</section>'
@@ -943,7 +956,7 @@
     return '<section class="card">' +
       '<div class="card-head"><div><h2>本机安全资料目录</h2><p>严禁选择用户主目录、桌面、下载文件夹或系统临时目录</p></div></div>' +
       '<div class="toolbar">' +
-        '<input id="data-root-input" type="text" value="' + esc(state.dataRoot || '') + '" placeholder="/Users/你的名字/Documents/brbns-data">' +
+        '<input id="data-root-input" type="text" value="' + esc(state.dataRoot || '') + '" placeholder="/Users/你的名字/Documents/ganglio-data">' +
         '<button type="button" class="btn-primary" data-action="save-root">保存目录</button>' +
       '</div>' +
     '</section>'
@@ -1002,21 +1015,21 @@
   }
 
   function openTreatmentDialog() {
-    var today = data().TODAY || '2026-11-25'
-    openDialog('记录新治疗事件（神经节苷脂贮积症专科）',
+    var today = data().TODAY || '2026-11-26'
+    openDialog('记录新治疗事件（GM1/GM2 专科）',
       '<label>治疗类别<select name="courseKind">' +
-        '<option value="sirolimus">mTOR 抑制剂（Aqneursa / Miglustat Sirolimus / 雷帕霉素）</option>' +
-        '<option value="endoscopy_hemostasis">消化内镜微创止血（小肠镜聚多卡醇泡沫硬化 / 套扎 / 钛夹）</option>' +
-        '<option value="bowel_sparing_surgery">保肠原则外科手术（楔形切除 / 肠套叠急诊）</option>' +
-        '<option value="iron_transfusion">静脉/口服补铁与红细胞输注支持</option>' +
-        '<option value="lmwh_lic">LIC 围操作期低分子肝素（LMWH）桥接抗凝</option>' +
-        '<option value="cutaneous_sclero_laser">体表/口腔病灶经皮硬化或 Nd:YAG 激光</option>' +
+        '<option value="nall">小分子细胞代谢调节（N-乙酰-L-亮氨酸 / Aqneursa）</option>' +
+        '<option value="srt_miglustat">底物减少疗法 SRT（麦格司他 Miglustat + 低双糖饮食）</option>' +
+        '<option value="srt_investigational">新一代脑渗透 SRT 研究（Nizubaglustat AZ-3102 / Venglustat）</option>' +
+        '<option value="aav_gene_therapy">AAV 基因替代研究（AAV9-GLB1 / PBGM01 / TSHA-101）</option>' +
+        '<option value="anti_seizure">抗惊厥与肌张力管理（左乙拉西坦 / 氯巴占 / 巴氯芬）</option>' +
+        '<option value="airway_peg">气道排痰与营养支持（IDDSI 增稠 / 经皮胃造瘘术 PEG）</option>' +
       '</select></label>' +
-      '<label>简短标题（用于一图秀泳道）<input name="title" required placeholder="如 Aqneursa / Miglustat 0.8mg/m² / 双气囊小肠镜硬化 / LMWH桥接"></label>' +
+      '<label>简短标题（用于一图秀泳道）<input name="title" required placeholder="如 N-乙酰-L-亮氨酸 / 麦格司他 SRT / 左乙拉西坦+氯巴占"></label>' +
       '<label>开始日期<input name="startDate" type="date" value="' + esc(today) + '" required></label>' +
       '<label>结束日期（进行中留空）<input name="endDate" type="date"></label>' +
-      '<label>完整方案原话<textarea name="regimenText" rows="2" placeholder="如 Aqneursa / Miglustat口服溶液 0.8 mg/m² q12h 维持谷浓度 5–10 ng/mL"></textarea></label>' +
-      '<label>安全或剂量备注<input name="cumulativeNote" placeholder="如 禁西柚汁与活疫苗 / 术后观察迟发穿孔 / 保留肠管说明"></label>',
+      '<label>完整方案原话<textarea name="regimenText" rows="2" placeholder="如 N-乙酰-L-亮氨酸 1g BID 或 麦格司他 200mg TID 联合低乳糖饮食"></textarea></label>' +
+      '<label>安全核对备注<input name="safetyCheckNote" placeholder="如 禁同服外消旋DL-亮氨酸 / 避免卡马西平加重肌阵挛"></label>',
       function (fd) {
         var payload = {
           courseKind: fd.get('courseKind'),
@@ -1024,7 +1037,7 @@
           startDate: fd.get('startDate'),
           endDate: fd.get('endDate') || null,
           regimenText: fd.get('regimenText'),
-          cumulativeNote: fd.get('cumulativeNote'),
+          safetyCheckNote: fd.get('safetyCheckNote'),
           statusText: fd.get('endDate') ? '已完成' : '进行中'
         }
         curProfile().treatments.push(payload)
@@ -1036,7 +1049,7 @@
   }
 
   function openLabDialog() {
-    var today = data().TODAY || '2026-11-25'
+    var today = data().TODAY || '2026-11-26'
     var opts = metricDefs().map(function (m) {
       return '<option value="' + esc(m.key) + '">' + esc(m.title) + '（' + esc(m.unit) + '）</option>'
     }).join('')
@@ -1044,12 +1057,13 @@
       '<label>指标<select name="metricKey">' + opts + '</select></label>' +
       '<label>日期<input name="date" type="date" value="' + esc(today) + '" required></label>' +
       '<label>数值<input name="value" type="number" step="0.01" required></label>' +
-      '<label>分轨阶段<input name="carePhase" value="Aqneursa / Miglustat靶向期"></label>' +
-      '<label>检测方法/机构<input name="org" placeholder="如 检验科 / 胶囊内镜中心"></label>',
+      '<label>分轨阶段<input name="carePhase" value="代谢调节随访期"></label>' +
+      '<label>检测方法/机构<input name="org" placeholder="如 遗传代谢中心 / 居家指脉氧"></label>',
       function (fd) {
         var def = metricByKey(fd.get('metricKey'))
         var payload = {
           metricKey: fd.get('metricKey'),
+          metric: fd.get('metricKey'),
           date: fd.get('date'),
           value: Number(fd.get('value')),
           unit: def ? def.unit : '',
@@ -1066,41 +1080,37 @@
 
   function openCreateSubjectDialog() {
     openDialog('新建患者随访档案',
-      '<label>档案名称或昵称<input name="name" required placeholder="如 小海（GM1/GM2 神经节苷脂贮积症）"></label>' +
-      '<label>年龄（岁）<input name="ageYears" type="number" min="0" max="120" placeholder="如 8"></label>' +
-      '<label>临床受累与基因备注<input name="meta" placeholder="如 儿童多发小肠 GM1/GM2 神经节苷脂贮积症 · TEK 双突变 · 随访中"></label>',
+      '<label>档案名称或昵称<input name="name" required placeholder="如 小安（少年型 GM1 随访）"></label>' +
+      '<label>年龄（岁）<input name="ageYears" type="number" min="0" max="120" placeholder="如 6"></label>' +
+      '<label>临床分型与基因备注<input name="meta" placeholder="如 少年型 GM1 Type IIb · GLB1 复合杂合 · 随访中"></label>',
       function (fd) {
         var name = String(fd.get('name') || '').trim()
         var ageYears = fd.get('ageYears') ? Number(fd.get('ageYears')) : null
-        var meta = String(fd.get('meta') || '').trim() || '神经节苷脂贮积症随访档案'
+        var meta = String(fd.get('meta') || '').trim() || 'GM1/GM2 神经节苷脂贮积症随访档案'
         if (!name) return
+        var emptyProf = function (id) {
+          return {
+            id: id, name: name, ageYears: ageYears, meta: meta, isDemo: false,
+            headline: '个人本机 GM1/GM2 神经节苷脂贮积症随访档案',
+            ganglioGenetics: [], neuroAssessments: [], treatments: [], labs: [],
+            swallowLogs: [], seizureLogs: [], srtNallLogs: [], nutritionLogs: [],
+            meds: [], questions: [], feelings: [], reports: [], docs: [], hospitals: [], savedTrials: []
+          }
+        }
         if (location.protocol !== 'file:' && global.GANGLIO_LIVE_API) {
           fetch(apiUrl('/api/subjects'), {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ name: name, ageYears: ageYears, meta: meta })
           }).then(function (r) { return r.json() }).then(function (res) {
-            var newProf = {
-              id: res.profileKey || ('local-' + Date.now()),
-              name: name, ageYears: ageYears, meta: meta, isDemo: false,
-              headline: '个人本机 GM1/GM2 神经节苷脂贮积症 随访档案',
-              genetics: [], giEndoscopyAssessments: [], treatments: [], labs: [],
-              giBleedLogs: [], licCoagLogs: [], sirolimusTdmLogs: [], ironTransfusionLogs: [],
-              meds: [], visitPrep: [], feelings: [], reports: [], docs: [], hospitals: [], savedTrials: []
-            }
+            var newProf = emptyProf(res.profileKey || ('local-' + Date.now()))
             data().profiles.push(newProf)
             state.profileId = newProf.id
             closeDialog(); render(); toast('已新建档案：' + name)
           }).catch(function (e) { toast('创建失败：' + e.message) })
         } else {
           var newId = 'local-' + Date.now()
-          data().profiles.push({
-            id: newId, name: name, ageYears: ageYears, meta: meta, isDemo: false,
-            headline: '个人本机 GM1/GM2 神经节苷脂贮积症 随访档案',
-            genetics: [], giEndoscopyAssessments: [], treatments: [], labs: [],
-            giBleedLogs: [], licCoagLogs: [], sirolimusTdmLogs: [], ironTransfusionLogs: [],
-            meds: [], visitPrep: [], feelings: [], reports: [], docs: [], hospitals: [], savedTrials: []
-          })
+          data().profiles.push(emptyProf(newId))
           state.profileId = newId
           closeDialog(); render(); toast('已新建档案（演示态）：' + name)
         }
@@ -1141,6 +1151,15 @@
         }
         return
       }
+      var chip = ev.target.closest('[data-toggle-metric]')
+      if (chip) {
+        var key = chip.getAttribute('data-toggle-metric')
+        var pos = state.sel.indexOf(key)
+        if (pos >= 0 && state.sel.length > 1) state.sel.splice(pos, 1)
+        else if (pos < 0) state.sel.push(key)
+        render()
+        return
+      }
       var toggleTrial = ev.target.closest('[data-toggle-trial]')
       if (toggleTrial) {
         var nct = toggleTrial.getAttribute('data-toggle-trial')
@@ -1157,7 +1176,7 @@
         var idxC = state.mineruCandidates.findIndex(function (c) { return c.id === cid })
         if (idxC >= 0) {
           var cand = state.mineruCandidates.splice(idxC, 1)[0]
-          curProfile().labs.push({ metricKey: cand.metricKey, date: cand.date, value: cand.value, unit: cand.unit, org: cand.source, carePhase: '解析核对入库' })
+          curProfile().labs.push({ metricKey: cand.metricKey, metric: cand.metricKey, date: cand.date, value: cand.value, unit: cand.unit, org: cand.source, carePhase: '解析核对入库' })
           render()
           toast('已核对采用并写入监测表')
         }
@@ -1178,6 +1197,7 @@
       var actEl = ev.target.closest('[data-action]')
       if (!actEl) return
       var act = actEl.getAttribute('data-action')
+      var today = data().TODAY || '2026-11-26'
       if (act === 'go-page') {
         state.page = actEl.getAttribute('data-to') || 'dashboard'
         render()
@@ -1187,112 +1207,195 @@
         openTreatmentDialog()
       } else if (act === 'add-lab') {
         openLabDialog()
-      } else if (act === 'add-bleed') {
-        var today = data().TODAY || '2026-11-25'
-        openDialog('记录消化道出血与便潜血评分（0–4 分）',
+      } else if (act === 'add-swallow') {
+        openDialog('记录进食脉氧与吞咽防误吸守护',
           '<label>日期<input name="loggedOn" type="date" value="' + esc(today) + '" required></label>' +
-          '<label>出血临床评分（0–4 分离散量表）<input name="bleedScore" type="number" min="0" max="4" value="0" required></label>' +
-          '<label>大便颜色与 FIT 免疫法潜血说明<input name="stoolColorNote" placeholder="如 大便黄软，FIT 阴性（口服铁剂色暗请用 FIT）"></label>' +
-          '<label>备注（腹痛/输血）<input name="note" placeholder="如 无腹痛，无需输血"></label>',
+          '<label>IDDSI 增稠等级<select name="iddsiLevel"><option>IDDSI 3级(中稠)</option><option>IDDSI 2级(轻稠)</option><option>IDDSI 4级(泥糊)</option><option>经皮胃造瘘术(PEG)管饲</option><option>普食/普通饮水</option></select></label>' +
+          '<label>进食体位/通路<input name="feedingRoute" value="经口半坐位(45°)" required></label>' +
+          '<label>餐前静息 SpO₂（%）<input name="restingSpo2" type="number" step="0.1" value="98"></label>' +
+          '<label>进食中/后最低 SpO₂（%）<input name="feedingSpo2" type="number" step="0.1" value="97" required></label>' +
+          '<label>单餐耗时（分钟）<input name="mealDurationMin" type="number" value="25"></label>' +
+          '<label>备注（呛咳/湿浊音/吸痰次数）<input name="note" placeholder="如 无呛咳，餐后保持半坐位 30 分钟"></label>',
           function (fd) {
-            var p = { loggedOn: fd.get('loggedOn'), bleedScore: Number(fd.get('bleedScore')), stoolColorNote: fd.get('stoolColorNote'), note: fd.get('note') }
-            curProfile().giBleedLogs.push(p)
-            curProfile().labs.push({ metricKey: 'SARA_MOTOR_SCORE', date: p.loggedOn, value: p.bleedScore, unit: '分', org: '本人/家长自录' })
-            persistRecord('gi_bleed', p, false).then(function () { closeDialog(); render(); toast('已记录SARA 评分') })
+            var p = {
+              loggedOn: fd.get('loggedOn'),
+              iddsiLevel: fd.get('iddsiLevel'),
+              feedingRoute: fd.get('feedingRoute'),
+              restingSpo2: Number(fd.get('restingSpo2')),
+              feedingSpo2: Number(fd.get('feedingSpo2')),
+              mealDurationMin: Number(fd.get('mealDurationMin')),
+              coughChokeFlag: Number(fd.get('feedingSpo2')) < 94,
+              suctionCount: 0,
+              note: fd.get('note')
+            }
+            curProfile().swallowLogs.unshift(p)
+            curProfile().labs.push({ metricKey: 'SWALLOW_SPO2', metric: 'SWALLOW_SPO2', date: p.loggedOn, value: p.feedingSpo2, unit: '%', org: '居家指脉氧' })
+            persistRecord('swallow_airway', p, false).then(function () { closeDialog(); render(); toast('已记录吞咽与指脉氧数据') })
           }
         )
-      } else if (act === 'add-lic') {
-        var todayL = data().TODAY || '2026-11-25'
-        openDialog('记录 LIC 凝血与围内镜抗凝防线',
-          '<label>日期<input name="loggedOn" type="date" value="' + esc(todayL) + '" required></label>' +
-          '<label>血清 NfL（μg/mL FEU）<input name="dDimerFeu" type="number" step="0.01" required></label>' +
-          '<label>血清 AST（g/L，&lt;1.00 红线）<input name="fibrinogenGl" type="number" step="0.01" required></label>' +
-          '<label>LMWH/抗凝桥接方案备注<input name="anticoagRegimenText" placeholder="如 依诺肝素围小肠镜桥接 10 天"></label>',
+      } else if (act === 'add-seizure') {
+        openDialog('记录听觉惊吓肌阵挛与癫痫发作',
+          '<label>日期<input name="occurredOn" type="date" value="' + esc(today) + '" required></label>' +
+          '<label>发作类型<select name="seizureType"><option>听觉惊吓肌阵挛</option><option>局灶运动性发作</option><option>全面性强直阵挛</option><option>失张力发作</option></select></label>' +
+          '<label>单次持续时间（秒）<input name="durationSec" type="number" value="15"></label>' +
+          '<label>当月累计估计次数<input name="monthlyCountEst" type="number" value="2" required></label>' +
+          '<label>急救用药与诱因备注<input name="note" placeholder="如 关门声诱发，未用急救药自行缓解"></label>',
           function (fd) {
-            var p = { loggedOn: fd.get('loggedOn'), dDimerFeu: Number(fd.get('dDimerFeu')), fibrinogenGl: Number(fd.get('fibrinogenGl')), anticoagRegimenText: fd.get('anticoagRegimenText') }
-            curProfile().licCoagLogs.push(p)
-            curProfile().labs.push({ metricKey: 'SERUM_NFL', date: p.loggedOn, value: p.dDimerFeu, unit: 'μg/mL', org: '检验科' })
-            curProfile().labs.push({ metricKey: 'AST_CSF_MARK', date: p.loggedOn, value: p.fibrinogenGl, unit: 'g/L', org: '检验科' })
-            persistRecord('lic_coag', p, false).then(function () { closeDialog(); render(); toast('已记录 LIC 凝血数据') })
+            var p = {
+              occurredOn: fd.get('occurredOn'),
+              seizureType: fd.get('seizureType'),
+              acousticTriggerFlag: fd.get('seizureType') === '听觉惊吓肌阵挛',
+              durationSec: Number(fd.get('durationSec')),
+              monthlyCountEst: Number(fd.get('monthlyCountEst')),
+              rescueMedUsed: '按医嘱记录',
+              sodiumBlockerGuard: true,
+              note: fd.get('note')
+            }
+            curProfile().seizureLogs.unshift(p)
+            curProfile().labs.push({ metricKey: 'MONTHLY_SEIZURES', metric: 'MONTHLY_SEIZURES', date: p.occurredOn, value: p.monthlyCountEst, unit: '次/月', org: '发作日记' })
+            persistRecord('seizure_myoclonus', p, false).then(function () { closeDialog(); render(); toast('已记录发作日记') })
+          }
+        )
+      } else if (act === 'add-srt-safety') {
+        openDialog('记录 SRT 耐受与 N-乙酰-L-亮氨酸安全核对',
+          '<label>日期<input name="loggedOn" type="date" value="' + esc(today) + '" required></label>' +
+          '<label>当前方案名称<input name="regimenName" value="N-乙酰-L-亮氨酸 / 麦格司他" required></label>' +
+          '<label>每日大便次数<input name="stoolFreqPerDay" type="number" value="1"></label>' +
+          '<label>震颤/胃肠耐受及排斥核对备注<input name="tremorNeuropathyNote" placeholder="如 已核对未同服外消旋DL-亮氨酸；低双糖饮食平稳"></label>',
+          function (fd) {
+            var p = {
+              loggedOn: fd.get('loggedOn'),
+              regimenName: fd.get('regimenName'),
+              stoolFreqPerDay: Number(fd.get('stoolFreqPerDay')),
+              lowDisaccharideDiet: true,
+              dlLeucineExcludedCheck: true,
+              lotsPsychCardCheck: true,
+              tremorNeuropathyNote: fd.get('tremorNeuropathyNote')
+            }
+            curProfile().srtNallLogs.unshift(p)
+            persistRecord('srt_nall_safety', p, false).then(function () { closeDialog(); render(); toast('已记录安全核对日志') })
+          }
+        )
+      } else if (act === 'add-nutrition') {
+        openDialog('记录体重 Z 评分与 PEG 营养护理',
+          '<label>日期<input name="loggedOn" type="date" value="' + esc(today) + '" required></label>' +
+          '<label>体重（kg）<input name="weightKg" type="number" step="0.1" required></label>' +
+          '<label>体重年龄 Z 评分（SD）<input name="weightZScore" type="number" step="0.1" value="-1.0" required></label>' +
+          '<label>营养通路状态<input name="pegTubeStatus" value="经口增稠+高能量配方"></label>' +
+          '<label>造瘘口皮肤/护理备注<input name="stomaSkinNote" placeholder="如 造瘘口周围皮肤干燥洁净，温水冲管通畅"></label>',
+          function (fd) {
+            var p = {
+              loggedOn: fd.get('loggedOn'),
+              weightKg: Number(fd.get('weightKg')),
+              weightZScore: Number(fd.get('weightZScore')),
+              pegTubeStatus: fd.get('pegTubeStatus'),
+              stomaSkinNote: fd.get('stomaSkinNote')
+            }
+            curProfile().nutritionLogs.unshift(p)
+            curProfile().labs.push({ metricKey: 'WEIGHT_Z_SCORE', metric: 'WEIGHT_Z_SCORE', date: p.loggedOn, value: p.weightZScore, unit: 'SD', org: '营养门诊' })
+            persistRecord('nutrition_peg', p, false).then(function () { closeDialog(); render(); toast('已记录营养与 PEG 护理日志') })
           }
         )
       } else if (act === 'add-prep') {
         openDialog('添加复诊问题',
           '<label>问题内容<textarea name="content" rows="3" required placeholder="输入下次门诊想问医生的问题"></textarea></label>' +
-          '<label>关联指标或来源<input name="sourceRef" placeholder="如 进食指脉氧 / 血清 AST / 胶囊内镜"></label>',
+          '<label>关联指标或来源<input name="sourceRef" placeholder="如 进食指脉氧 / 孤立性 AST 升高 / SARA 评分"></label>',
           function (fd) {
-            var p = { kind: 'question', content: fd.get('content'), sourceRef: fd.get('sourceRef'), addedOn: data().TODAY }
-            curProfile().visitPrep.push(p)
+            var p = { itemKind: 'question', text: fd.get('content'), content: fd.get('content'), sourceRef: fd.get('sourceRef'), addedOn: today }
+            ;(curProfile().questions = curProfile().questions || []).push(p)
             persistRecord('visit_prep', p, false).then(function () { closeDialog(); render(); toast('已加入复诊清单') })
           }
         )
       } else if (act === 'add-feeling') {
         openDialog('写私密记录（默认 is_private=1）',
-          '<label>主题<input name="topic" placeholder="如 黑便焦虑 / 皮肤蓝疱社交困扰"></label>' +
-          '<label>内容<textarea name="body" rows="4" required></textarea></label>',
+          '<label>主题<input name="topic" placeholder="如 吞咽呛咳担忧 / 照护精力"></label>' +
+          '<label>内容（仅本机可见，绝不进入导出与 AI）<textarea name="body" rows="4" required></textarea></label>',
           function (fd) {
-            var p = { kind: 'feel', date: data().TODAY, topic: fd.get('topic'), body: fd.get('body'), author: '本人', private: true }
-            curProfile().feelings.push(p)
-            persistRecord('feelings', p, true).then(function () { closeDialog(); render(); toast('已保存私密记录（严格隔离）') })
+            var p = { kind: 'feel', notedOn: today, date: today, topic: fd.get('topic'), body: fd.get('body'), isPrivate: true, is_private: 1 }
+            curProfile().feelings.unshift(p)
+            persistRecord('feelings', p, true).then(function () { closeDialog(); render(); toast('已保存私密记录') })
           }
         )
       } else if (act === 'add-hospital') {
-        openDialog('添加就诊医院与团队',
-          '<label>医院名称<input name="name" required placeholder="如 北京协和医院 / 复旦儿科 / 上海仁济"></label>' +
-          '<label>科室<input name="dept" placeholder="如 消化内镜中心 / 血管畸形多学科门诊"></label>' +
-          '<label>随访频率备注<input name="contact" placeholder="如 每 8–12 周复查血常规与谷浓度"></label>',
+        openDialog('添加就诊医院',
+          '<label>医院名称<input name="name" required placeholder="如 儿童医学中心 / 神经遗传中心"></label>' +
+          '<label>科室<input name="dept" placeholder="如 遗传代谢科 / 小儿神经内科 / 吞咽康复科"></label>' +
+          '<label>门诊与联系备注<input name="contact" placeholder="如 住院部 6 楼多学科诊室"></label>',
           function (fd) {
             var p = { name: fd.get('name'), dept: fd.get('dept'), contact: fd.get('contact') }
             curProfile().hospitals.push(p)
             if (location.protocol !== 'file:' && global.GANGLIO_LIVE_API) {
-              fetch(apiUrl('/api/hospitals'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ profileKey: curProfile().id, name: p.name, dept: p.dept, contact: p.contact }) })
+              fetch(apiUrl('/api/hospitals'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(Object.assign({ profileKey: curProfile().id }, p)) })
+                .then(function () { closeDialog(); render(); toast('已添加医院') })
+            } else {
+              closeDialog(); render(); toast('已添加医院')
             }
-            closeDialog(); render(); toast('已添加就诊医院')
           }
         )
       } else if (act === 'add-report') {
-        openDialog('登记报告原文',
-          '<label>报告标题<input name="title" required placeholder="如 小肠胶囊内镜或病灶组织 TEK 测序报告"></label>' +
-          '<label>报告日期<input name="date" type="date" value="' + esc(data().TODAY) + '"></label>' +
-          '<label>原话摘录<textarea name="finding" rows="3"></textarea></label>',
+        openDialog('登记原始检查报告',
+          '<label>报告标题<input name="title" required placeholder="如 GLB1/HEXA 测序报告或 VFSS 吞咽造影报告"></label>' +
+          '<label>报告日期<input name="reportedOn" type="date" value="' + esc(today) + '"></label>' +
+          '<label>关键原话摘录<textarea name="keyFinding" rows="3" placeholder="原文照录检查结论"></textarea></label>',
           function (fd) {
-            var p = { title: fd.get('title'), date: fd.get('date'), sourceState: '原件已登记', finding: fd.get('finding') }
-            curProfile().reports.push(p)
+            var p = { id: 'rep-' + Date.now(), title: fd.get('title'), date: fd.get('reportedOn'), reportedOn: fd.get('reportedOn'), sourceState: '原件已登记', keyFinding: fd.get('keyFinding'), finding: fd.get('keyFinding') }
+            curProfile().reports.unshift(p)
             persistRecord('report', p, false).then(function () { closeDialog(); render(); toast('已登记报告') })
           }
         )
       } else if (act === 'draft-visit') {
-        var profD = curProfile()
-        var genD = (profD.genetics && profD.genetics[0]) || {}
-        var qs = filterPublicRecords(profD.visitPrep).map(function (q, i) { return (i + 1) + '. ' + q.content }).join('\n')
-        var draft = [
-          '【复诊整理请求 · 仅含公开非私密记录】',
-          '档案：' + profD.name + '（GM1/GM2 神经节苷脂贮积症 · ' + (genD.tekVariantText || '未录入基因位点') + '）',
-          '医生原话计划：' + (profD.actionPlan || '无'),
-          '待问问题：\n' + (qs || '暂无'),
-          '请帮我把以上公开记录整理成便于面诊沟通的要点清单，不做诊断或用药建议。'
-        ].join('\n\n')
-        sendDraftToAgent(draft)
-      } else if (act === 'save-root') {
-        var dirVal = ($('#data-root-input') && $('#data-root-input').value || '').trim()
-        if (isForbiddenDir(dirVal)) { toast('禁止选择主目录、桌面、下载或 tmp 目录'); return }
-        state.dataRoot = dirVal
-        if (location.protocol !== 'file:' && global.GANGLIO_LIVE_API) {
-          fetch(apiUrl('/api/root'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dir: dirVal }) })
-            .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); toast('安全资料目录已保存') })
-            .catch(function (e) { toast('保存失败：' + e.message) })
-        } else toast('安全资料目录已记录（演示态）')
+        var prof = curProfile()
+        var pubLabs = filterPublicRecords(prof.labs).slice(-6)
+        var pubPreps = filterPublicRecords(prof.questions || prof.visitPrep)
+        var lines = [
+          '【小苷宝 GanglioPal · GM1/GM2 复诊沟通草稿（已排除私密记录）】',
+          '档案：' + prof.name + '（' + (prof.meta || '') + '）',
+          '近期公开监测：' + pubLabs.map(function (l) { return (l.metricKey || l.metric) + ' ' + l.value + (l.unit || '') + '(' + l.date + ')' }).join('；'),
+          '待问医生问题：' + pubPreps.map(function (q, i) { return (i + 1) + '. ' + (q.text || q.content) }).join(' ')
+        ]
+        sendDraftToAgent(lines.join('\n'))
+      } else if (act === 'mineru-demo') {
+        state.mineruCandidates.push({
+          id: 'cand-' + Date.now(), target: 'lab', metricKey: 'AST_CSF_MARK', date: today, value: 76, unit: 'U/L',
+          source: '示例肝功与神经酶谱复查单.pdf', note: '待人工确认（ALT 正常时注意区分孤立性 AST 升高）'
+        })
+        state.page = 'records'
+        state.sub.records = 'candidates'
+        render()
+        toast('已抽取 1 条候选记录，请前往待核对队列确认')
       } else if (act === 'save-mineru') {
         var tok = ($('#mineru-token-input') && $('#mineru-token-input').value || '').trim()
         if (!tok) { toast('请输入 Token'); return }
         if (location.protocol !== 'file:' && global.GANGLIO_LIVE_API) {
           fetch(apiUrl('/api/mineru/token'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token: tok }) })
             .then(function (r) { return r.json() })
-            .then(function (d) { state.mineruConfigured = true; state.mineruMasked = d.masked || '***'; render(); toast('MinerU Token 已保存') })
-        } else { state.mineruConfigured = true; state.mineruMasked = 'demo***'; render(); toast('演示态已记录') }
-      } else if (act === 'mineru-demo') {
-        state.mineruCandidates.push({ id: 'cand-' + Date.now(), target: 'lab', metricKey: 'SWALLOW_SPO2', date: data().TODAY, value: 8.1, unit: 'ng/mL', source: '进食指脉氧复查示例.pdf', note: '待人工核对' })
-        state.page = 'records'; state.sub.records = 'candidates'; render(); toast('已抽取 1 条候选记录，请人工核对')
+            .then(function (res) {
+              state.mineruConfigured = true
+              state.mineruMasked = res.masked || ('****' + tok.slice(-4))
+              render(); toast('MinerU Token 已加密保存到本机 0600 文件')
+            }).catch(function () { toast('保存 Token 失败') })
+        } else {
+          state.mineruConfigured = true
+          state.mineruMasked = '****' + tok.slice(-4)
+          render(); toast('已保存（演示态）')
+        }
+      } else if (act === 'save-root') {
+        var dir = ($('#data-root-input') && $('#data-root-input').value || '').trim()
+        if (isForbiddenDir(dir)) {
+          toast('禁止选择主目录、桌面、下载夹或 tmp，请使用专用子目录')
+          return
+        }
+        state.dataRoot = dir
+        if (location.protocol !== 'file:' && global.GANGLIO_LIVE_API) {
+          fetch(apiUrl('/api/root'), { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ dir: dir }) })
+            .then(function (r) { return r.json() })
+            .then(function (res) {
+              if (res.ok === false) toast(res.reason || '目录不可用')
+              else toast('安全资料目录已更新：' + dir)
+            })
+        } else {
+          toast('目录校验通过（演示态）：' + dir)
+        }
       }
     })
 
@@ -1301,24 +1404,11 @@
         state.profileId = ev.target.value
         state.pinnedPoint = null
         render()
-      } else if (ev.target.id === 'chart-range') {
+      } else if (ev.target.id === 'range-select') {
         state.range = ev.target.value
         render()
-      } else if (ev.target.id === 'toggle-episodes') {
+      } else if (ev.target.id === 'chk-episodes') {
         state.showEpisodes = ev.target.checked
-        render()
-      } else if (ev.target.hasAttribute('data-pick-metric')) {
-        var k = ev.target.getAttribute('data-pick-metric')
-        if (ev.target.checked) {
-          if (state.sel.length >= 4) {
-            ev.target.checked = false
-            toast('一图秀最多同屏对比 4 项指标')
-            return
-          }
-          if (state.sel.indexOf(k) < 0) state.sel.push(k)
-        } else {
-          state.sel = state.sel.filter(function (x) { return x !== k })
-        }
         render()
       } else if (ev.target.id === 'trial-type') {
         state.trialType = ev.target.value
@@ -1344,29 +1434,41 @@
       dlgForm.addEventListener('submit', function (ev) {
         ev.preventDefault()
         var dlg = $('#dialog')
-        if (dlg && typeof dlg._onSubmit === 'function') dlg._onSubmit(new FormData(dlgForm))
+        if (dlg && typeof dlg._onSubmit === 'function') {
+          dlg._onSubmit(new FormData(dlgForm))
+        }
       })
     }
-    var dlgClose = $('#dialog-close')
-    var dlgCancel = $('#dialog-cancel')
-    if (dlgClose) dlgClose.addEventListener('click', closeDialog)
-    if (dlgCancel) dlgCancel.addEventListener('click', closeDialog)
+    var btnCancel = $('#dialog-cancel')
+    var btnClose = $('#dialog-close')
+    if (btnCancel) btnCancel.addEventListener('click', closeDialog)
+    if (btnClose) btnClose.addEventListener('click', closeDialog)
 
     var btnTheme = $('#btn-theme')
-    if (btnTheme) btnTheme.addEventListener('click', function () {
-      state.theme = state.theme === 'healing-paper' ? 'clinical-sage' : 'healing-paper'
-      document.documentElement.setAttribute('data-theme', state.theme)
-    })
+    if (btnTheme) {
+      var themes = ['healing-paper', 'clinical-sage', 'dawn-clarity', 'night-paper']
+      btnTheme.addEventListener('click', function () {
+        var idx = (themes.indexOf(state.theme) + 1) % themes.length
+        state.theme = themes[idx]
+        document.documentElement.setAttribute('data-theme', state.theme)
+        toast('已切换主题：' + state.theme)
+      })
+    }
     var btnFont = $('#btn-font')
-    if (btnFont) btnFont.addEventListener('click', function () {
-      state.largeFont = !state.largeFont
-      document.documentElement.style.setProperty('--font', state.largeFont ? '17px' : '15px')
-    })
+    if (btnFont) {
+      btnFont.addEventListener('click', function () {
+        state.largeFont = !state.largeFont
+        document.documentElement.style.setProperty('--font', state.largeFont ? '17px' : '15px')
+        toast(state.largeFont ? '已开启大字模式' : '已恢复标准字号')
+      })
+    }
     var btnMenu = $('#btn-menu')
-    if (btnMenu) btnMenu.addEventListener('click', function () {
-      var sb = $('#sidebar')
-      if (sb) sb.classList.toggle('open')
-    })
+    if (btnMenu) {
+      btnMenu.addEventListener('click', function () {
+        var sb = $('#sidebar')
+        if (sb) sb.classList.toggle('open')
+      })
+    }
     var btnPrimer = $('#btn-primer')
     if (btnPrimer) btnPrimer.addEventListener('click', function () {
       if (global.DiseasePrimer && typeof global.DiseasePrimer.open === 'function') global.DiseasePrimer.open()
@@ -1392,7 +1494,7 @@
       title: '报告详情',
       render: function (el) {
         var rep = state._pvReport || filterPublicRecords(curProfile().reports)[0] || {}
-        el.innerHTML = '<div class="card"><h2>' + esc(rep.title || 'GM1/GM2 神经节苷脂贮积症 基因与内镜报告') + '</h2>' +
+        el.innerHTML = '<div class="card"><h2>' + esc(rep.title || 'GM1/GM2 神经节苷脂贮积症 酶学与基因报告') + '</h2>' +
           '<p class="muted">报告日期：' + esc(rep.date || rep.reportedOn || '—') + ' · 来源状态：' + esc(rep.sourceState || '原件已登记') + '</p>' +
           '<div class="quote-box"><strong>关键摘录：</strong>' + esc(rep.finding || rep.keyFinding || '暂无摘录') + '</div>' +
           '<p style="margin-top:12px"><button type="button" class="pv-btn" data-pv-raw="1">查看报告原文 →</button></p></div>'

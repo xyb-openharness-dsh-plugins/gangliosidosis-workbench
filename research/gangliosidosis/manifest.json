@@ -1,39 +1,57 @@
 {
   "slug": "gangliosidosis",
+  "disease": "GM1 and GM2 Gangliosidosis (GLB1 / Tay-Sachs HEXA / Sandhoff HEXB / GM2A)",
+  "diseaseZh": "神经节苷脂贮积症（GM1 / GM2：Tay-Sachs 病、Sandhoff 病、AB 变异型）",
+  "source": "ClinicalTrials.gov API v2",
   "snapshotDate": "2026-11-26",
-  "recordCount": 39,
-  "chinaSiteCount": 1,
-  "sourceStatuses": [
+  "retrievedAt": "2026-11-26T02:15:07.670Z",
+  "recordCount": 42,
+  "dbCount": 42,
+  "chinaSiteCount": 0,
+  "sourceStatusRows": 5,
+  "queries": [
     {
-      "id": "ctgov-gm",
       "query": "Gangliosidosis",
-      "totalCount": 51,
-      "fetched": 40,
-      "kept": 32
+      "source_id": "ctgov-gm-all",
+      "state": "ok",
+      "total_count": 51,
+      "fetched_count": 51
     },
     {
-      "id": "ctgov-ts",
+      "query": "GM1 Gangliosidosis",
+      "source_id": "ctgov-gm1",
+      "state": "ok",
+      "total_count": 32,
+      "fetched_count": 32
+    },
+    {
+      "query": "GM2 Gangliosidosis",
+      "source_id": "ctgov-gm2",
+      "state": "ok",
+      "total_count": 40,
+      "fetched_count": 40
+    },
+    {
       "query": "Tay-Sachs Disease",
-      "totalCount": 39,
-      "fetched": 39,
-      "kept": 7
+      "source_id": "ctgov-taysachs",
+      "state": "ok",
+      "total_count": 39,
+      "fetched_count": 39
     },
     {
-      "id": "ctgov-sh",
       "query": "Sandhoff Disease",
-      "totalCount": 27,
-      "fetched": 27,
-      "kept": 0
+      "source_id": "ctgov-sandhoff",
+      "state": "ok",
+      "total_count": 27,
+      "fetched_count": 27
     }
   ],
   "files": {
-    "jsonl": {
-      "path": "research/gangliosidosis/trials.jsonl",
-      "sha256": "40bcc30c42d5393077a667d4f8a0d6749066b2e1571b5d88fd6f7f39873de4a8"
+    "trials.jsonl": {
+      "sha256": "7a1f3b937884940e228da4a5d9c6b529b98797f5b2eb92b845647cf37484d4dd"
     },
-    "sqlite": {
-      "path": "research/gangliosidosis/trials.sqlite",
-      "sha256": "8f1cd70fe9c6d26e921f216a56acda9553de73f14a84982762a5b0c509170dcf"
+    "trials.sqlite": {
+      "sha256": "c33deb325cd532976b6dbb0ce7b6d7a73defe2bfee20f7bf095521ea672a8b61"
     }
   }
 }

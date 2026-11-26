@@ -45,7 +45,7 @@ export function injectTokens(text, { apiBase = '', version = '', displayVersion 
     .replace(/__BUILD_DATE__/g, buildDate)
 }
 
-const UI_MOUNTS = ['/brbns', '/api/gangliosidosis', '/api/gangliosidosis/ui', '/gangliosidosis/ui']
+const UI_MOUNTS = ['/gangliosidosis', '/api/gangliosidosis', '/api/gangliosidosis/ui', '/gangliosidosis/ui']
 const SORTED_UI_MOUNTS = [...UI_MOUNTS].sort((a, b) => b.length - a.length)
 
 function stripMount(pathname) {

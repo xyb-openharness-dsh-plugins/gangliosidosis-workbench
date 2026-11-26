@@ -1,7 +1,7 @@
 /* 35 号 · 小苷宝 GanglioPal临床试验粗筛纯函数（仅展示层计算） */
 ;(function (global) {
   'use strict'
-  var RELEVANT = /gangliosidosis|\bgm1\b|\bgm2\b|tay[-\s]?sachs|sandhoff|\bglb1\b|\bhexa\b|\bhexb\b/i
+  var RELEVANT = /gangliosidosis|\bgm1\b|\bgm2\b|tay[-\s]?sachs|sandhoff|\bglb1\b|\bhexa\b|\bhexb\b|\bgm2a\b/i
   function items(facts, prefs) {
     var out = []
     var title = String((facts && (facts.fullTitle || facts.title)) || '')

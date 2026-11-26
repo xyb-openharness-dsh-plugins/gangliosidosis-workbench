@@ -11,7 +11,7 @@ import { version, displayVersion, build as buildDate } from '../lib/version.js'
 const PUBLIC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public')
 
 test('HTTP 服务与 REST API 闭环：health / bootstrap / trials / subjects / records', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'brbns-http-'))
+  const dir = mkdtempSync(join(tmpdir(), 'ganglio-http-'))
   const wb = new Workbench({ root: dir })
   wb.open()
   const handler = createHandler({
@@ -40,7 +40,7 @@ test('HTTP 服务与 REST API 闭环：health / bootstrap / trials / subjects / 
 
     const t = await fetch(`${base}/api/trials`).then((r) => r.json())
     assert.equal(t.available, true)
-    assert.equal(t.total, 39)
+    assert.equal(t.total, 42)
 
     const sub = await fetch(`${base}/api/subjects`, {
       method: 'POST', headers: { 'content-type': 'application/json' },

@@ -1,56 +1,36 @@
-# 数据主体—关系—表
+# 小苷宝 GanglioPal · 数据主体—关系—表（SCHEMA v0.1.1）
 
-| 实体 | 稳定 ID | 主体/外键 | 核心字段/类型 | 约束/索引 | 来源/确认 | 生命周期 |
-| --- | --- | --- | --- | --- | --- | --- |
-| subject | ... | ... | ... | ... | ... | ... |
-| document | ... | subject | relative_path/hash/mime | ... | original | ... |
-| observation | ... | subject/metric_definition | time/value/unit | ... | candidate/confirmed | ... |
-| artifact | ... | task/snapshot | relative_path/hash/format | ... | template version | ... |
+> **诚实声明**：**0 患者访谈 / 0 临床审核**。本数据模型严格为神经节苷脂贮积症（GM1/GM2 · 罕见病 #30 / 国家目录 #168）正向设计，本机 SQLite 文件固定为 `gangliosidosis_v011.sqlite`，彻底清除任何非本病种遗留字段，且严禁任何诊断/分级/适配度判定列落库。
 
-实体图：...
-扩展策略：定义目录新增 vs 结构迁移的边界；核心关系不塞入任意 JSON。
-迁移 ledger/旧库 fixture/备份/事务/回滚兼容：...
-数据根选择、相对路径校验、公共数据和私人数据分离：...
-统一读模型与跨页一致性验收：...
+## 1. 核心实体与 SQLite 表清单
 
-## 持久化与记忆选型（互动确认）
+| 实体 / 表名 | 主键 / 稳定 ID | 主体 / 外键 | 核心字段与类型 | 来源 / 确认态 | 生命周期与隐私边界 |
+|---|---|---|---|---|---|
+| `subjects` | `profile_key` (`TEXT PK`) | 顶层患者/成员主体 | `name`, `sex`, `birth_year`, `age_label`, `disease_subtype`（医生原话）, `onset_age_note`, `airway_feeding_badge`, `primary_hospital`, `updated_on` | 用户手工确认建档 | 支持 A/B 双演示档案与 `createSubject` / `deleteSubject` 级联清理 |
+| `metric_defs` | `key` (`TEXT PK`) | 全局指标字典 | `key`（8 项固定代码）, `group_key`, `group_title`, `title`, `unit`, `ref_range`, `is_discrete`（`SARA_MOTOR_SCORE` 为 `1`）, `direction_note` | 系统静态临床口径 | 随迁移幂等播种，新增指标仅增行不破坏旧数据 |
+| `lab_results` | `id` (`INTEGER PK`) | `profile_key` → `subjects`, `metric_key` → `metric_defs` | `measured_on`, `value` (`REAL`), `value_text`, `unit`, `method`, `org`, `source_state` (`confirmed`) | 手工录入或 `import_candidates` 核对转正 | 仅存放已确认客观测量值，用于翻转卡与一图秀 |
+| `ganglio_enzyme_genetics` | `id` (`INTEGER PK`) | `profile_key` → `subjects` | `ganglio_type`, `clinical_onset_form`, `causal_gene` (`GLB1`/`HEXA`/`HEXB`/`GM2A`), `allele_1_variant`, `allele_2_variant`, `zygosity_note`, `enzyme_name`, `enzyme_substrate`, `enzyme_value_text`, `residual_pct`, `tested_on`, `lab_org`, `doctor_verbatim` | 医生报告原话照录 | 家庭高敏遗传数据，纯本机存储 |
+| `neuro_fundus_mri_assessments` | `id` (`INTEGER PK`) | `profile_key` → `subjects` | `assessed_on`, `modality`（眼底/头颅MRI/ABR/EEG/骨骼X线/VFSS吞咽造影）, `cherry_red_spot`, `mri_cerebellar_thalamic`, `skeletal_cardiac_note`, `vfss_swallow_grade`, `doctor_verbatim`, `org` | 专科检查报告原话照录 | 纵向保留历次眼科、神经影像与吞咽评估原话 |
+| `treatment_courses` | `id` (`INTEGER PK`) | `profile_key` → `subjects` | `category`（小分子代谢调节 / 底物减少SRT / AAV基因与细胞治疗 / 抗惊厥与肌张力 / 气道与PEG营养手术）, `regimen_name`, `dose_schedule`, `route`, `started_on`, `ended_on`, `status`, `safety_check_note`, `doctor_note` | 医嘱原话记录 | 顶/底 `add-treatment` `<dialog>` 提交实时落库，驱动一图秀底部治疗泳道 |
+| `swallow_airway_logs` | `id` (`INTEGER PK`) | `profile_key` → `subjects` | `logged_on`, `iddsi_level`, `feeding_route`, `meal_duration_min`, `resting_spo2`, `feeding_spo2`, `cough_choke_flag`, `suction_count`, `note` | 居家照护客观记录 | 支撑球麻痹隐匿性误吸与进食脉氧趋势复盘 |
+| `seizure_myoclonus_logs` | `id` (`INTEGER PK`) | `profile_key` → `subjects` | `occurred_on`, `seizure_type`（听觉惊吓肌阵挛/强直阵挛/失张力等）, `acoustic_trigger_flag`, `duration_sec`, `rescue_med_used`, `note` | 居家发作日记 | 汇总支撑 `MONTHLY_SEIZURES` 与神经科复诊核对 |
+| `srt_nall_safety_logs` | `id` (`INTEGER PK`) | `profile_key` → `subjects` | `logged_on`, `regimen_name`, `stool_freq_per_day`, `low_disaccharide_diet`, `tremor_neuropathy_note`, `dl_leucine_excluded_check`, `note` | 用药耐受与安全核对日志 | 追踪麦格司他腹泻低双糖饮食与 N-乙酰-L-亮氨酸防混服核对 |
+| `nutrition_peg_logs` | `id` (`INTEGER PK`) | `profile_key` → `subjects` | `logged_on`, `weight_kg`, `height_cm`, `weight_z_score`, `kcal_per_day`, `peg_tube_status`, `stoma_skin_note`, `note` | 居家营养与造瘘管护理记录 | 支撑 `WEIGHT_Z_SCORE` 与临床营养科复诊 |
+| `import_batches` / `import_candidates` / `import_conflicts` | `id` (`INTEGER PK`) | `profile_key` → `subjects` | `source_desc`, `status`, `target_table`, `payload` (`JSON`), `in_use` (`0`/`1`), `conflict_kind` | `in_use=0` 待核对候选 | 未经患者手工确认绝不写入 `lab_results` |
+| `saved_trials` | `id` (`INTEGER PK`) | `profile_key` → `subjects` | `nct_id`, `title`, `saved_on`, `question_note` | 用户主动收藏（不含 `eligible` 判定列） | 联动复诊提问清单 |
+| `followup_questions` / `hospitals` / `documents` | `id` (`INTEGER PK`) | `profile_key` → `subjects` | 复诊问题草稿、多学科随访医院团队、本地报告归档登记 | 用户维护 | 可选纳入复诊一页纸导出 |
+| `private_notes` | `id` (`INTEGER PK`) | `profile_key` → `subjects` | `logged_on`, `mood_tag`, `content`, `is_private` (`1` 恒定) | 私密照护感受隔离区 | **`bootstrapForExit('export')` 物理级强制剥离，永不进入复诊导出件** |
 
-等级 A/B/C/D 与理由：...
-预计规模/增长、常用查询、并发写入者、离线要求：...
-SQLite 或 JSON 的实际运行条件与备选方案：...
+## 2. 持久化选型与隐私隔离（等级 B：本机 SQLite + 安全目录）
 
-| 数据类别 | 权威位置/格式 | 读写责任 | 来源/revision | 索引/失效/保留规则 |
-| --- | --- | --- | --- | --- |
-| 已确认业务事实 | ... | ... | ... | ... |
-| 文件与产物 | ... | ... | ... | ... |
-| 偏好/摘要/检索记忆（可选） | ... | ... | ... | ... |
-| 可重建内存缓存/派生索引 | ... | ... | ... | ... |
+- **选型理由**：使用 Node.js 22+ 原生内置 `node:sqlite`（`DatabaseSync`），零原生 C++ 编译外部依赖，支持 WAL 事务、外键约束与毫秒级离线读取；数据库保存在用户安全资料目录 `gangliosidosis_v011.sqlite`。
+- **公共/复诊数据与私密数据分离**：`lib/privacy.mjs` 与 `bootstrapForExit('export')` 强制过滤 `private_notes` 及 `is_private = 1` 的文档/记录，确保诊室投屏或导出打印时零隐私泄露。
 
-同步：提交后更新、幂等键、重试、积压可见性：...
-检索：主体/工作区过滤、来源核对、过期与冲突处理：...
-纠正/删除：缓存与记忆失效、删除传播：...
-外部记忆的实际 API/版本/部署/发送范围；不可用时的本地路径：...
-性能证据：代表数据、查询延迟/启动、内存测量与目标：...
-确认人/日期、未决项及对应验收 ID：...
+## 3. 前端与业务流程演进变化矩阵
 
-## 前端与业务流程变化矩阵（建库前必填）
-
-领域事实/关系、工作流定义与实例、页面读模型/偏好边界：...
-稳定ID/revision、流程定义版本/已有实例、状态转换与跳过/重开/取消语义：...
-
-| 变化情境 | 不变的事实/关系 | 配置/投影/API变化 | 迁移/旧记录读取与恢复 | 验收证据 |
-| --- | --- | --- | --- | --- |
-| 改导航/布局/同一事实多视图 | ... | ... | ... | ... |
-| 新字段/指标/可选记录类型 | ... | ... | ... | ... |
-| 步骤插入/跳过/重开/并行 | ... | ... | ... | ... |
-| 来源更正/删除/摘要与缓存失效 | ... | ... | ... | ... |
-| 旧数据库/旧API客户端升级 | ... | ... | ... | ... |
-
-不把UI模拟数据当表，不为每个步骤复制事实；不通过无限JSON、重置库或无理由的全量事件溯源代替设计。详见docs/14-HTML-AND-DATA-CONTRACT.md。
-
-
-## UI/流程变化的承受能力（必填）
-
-领域实体/证据/主体/状态/版本是稳定核心；UI通过命令用例写入和版本化读模型读取。不能按Tab复制事实或把整页state当业务存储。列出：页面拆合/移位、流程先后改变、新增普通指标、来源更正、候选→接受、未知字段/枚举、隐私派生与快照失效时需要改哪层、是否迁移、兼容/恢复方式。
-
-HTML确认前是候选模型/模拟adapter，确认对应模块后复核并落实生产schema/API；仅布局/字段顺序变化不能迫使用户清库。JSON扩展有类型/schema/version/上限，核心关系保留外键与约束；写入有revision/幂等/事务。记录真实迁移/并发/故障证据，未执行标未验证。
+| 变化情境 | 不变的底层事实与关系 | 配置 / 投影 / API 变化 | 迁移与旧库兼容方式 | 验收证据 |
+|---|---|---|---|---|
+| 调整侧栏导航或合并/拆分二级视图 | 7 张专科表与 `lab_results` 主外键不变 | 仅调整前端路由映射与 `readBootstrap` 投影组装 | 零数据库迁移，无需清库 | `probe-page-view.mjs` |
+| 新增第 9 项辅助检验指标（如尿寡糖或脑脊液酶活性） | `lab_results` 表结构不变 | `metric_defs` 追加一行定义，前端读取动态配置 | 幂等 `INSERT OR IGNORE` | `test/*.test.mjs` |
+| 候选解析数据勘误或重复导入 | 已确认 `lab_results` 不受未审核候选污染 | 同指标同日同值自动进 `import_conflicts`，不重复落库 | 事务保护 + `in_use` 标记 | MinerU 闭环单测 |
+| 升级数据库结构（0002+ 迁移） | `schema/0001_initial.sql` 冻结哈希不变（`freeze-contract.md`） | 新增 `0002_*.sql` 追加列或新表，只增不改 | 迁移账本按序执行 | `check-schema-words.mjs` + 冻结合同测试 |
