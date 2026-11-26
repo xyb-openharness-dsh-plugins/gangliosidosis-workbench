@@ -1,7 +1,7 @@
 {
   "name": "@xyb-community/gangliosidosis-workbench",
   "version": "0.1.0",
-  "description": "面向神经节苷脂贮积症（GM1/GM2 Gangliosidosis · 小苷宝 GanglioPal · 罕见病 #30 / 国家目录 #168）患儿家长与随访团队的本机优先工作台：GLB1/HEXA/HEXB 酶活性与基因原话、残余酶活性/Lyso-GM 生物标志物/NfL/AST/SARA 运动评分/进食脉氧/月度癫痫/体重 4 组 8 项指标与一图秀、Miglustat/Aqneursa/AAV 基因治疗与误吸肺炎防线专护",
+  "description": "小苷宝 · 神经节苷脂贮积症工作台 (GM1/GM2)",
   "private": true,
   "type": "module",
   "main": "./dsh/index.js",
@@ -14,13 +14,16 @@
   "files": [
     "dsh",
     "lib",
+    "schema",
+    "research",
+    "public",
     "assets",
     "cordis.patch.yml",
     "README.md",
     "NOTICE.md"
   ],
   "scripts": {
-    "check": "node scripts/check-frontend-syntax.mjs . && node scripts/check-css-classes.mjs . && node --check dsh/index.js && node --check lib/client.js && node scripts/check-workbench-package.mjs . && node scripts/check-host-contract.mjs && node scripts/smoke-activate.mjs && node scripts/check-probe-coverage.mjs && node scripts/check-version-literal.mjs && node scripts/check-static-refs.mjs && node scripts/check-choice-limit.mjs && node scripts/check-assertion-strength.mjs && node scripts/check-derivative-leftovers.mjs . && node scripts/check-trial-snapshot.mjs . --if-present && node scripts/check-primer-links.mjs && node scripts/check-agent-pane-contract.mjs . && node scripts/check-data-dir.mjs . && node scripts/check-trial-chain.mjs . && node scripts/check-trial-matching.mjs . && node scripts/check-patient-create.mjs . && node scripts/check-schema-words.mjs . && node scripts/check-placeholder-free.mjs . && node scripts/check-wording.mjs . && node scripts/check-ui-parity.mjs && node scripts/check-route-prefix.mjs",
+    "check": "node scripts/check-frontend-syntax.mjs . && node scripts/check-css-classes.mjs . && node --check dsh/index.js && node --check lib/client.js && node scripts/check-workbench-package.mjs . && node scripts/check-host-contract.mjs && node scripts/smoke-activate.mjs && node scripts/check-probe-coverage.mjs && node scripts/check-version-literal.mjs && node scripts/check-static-refs.mjs && node scripts/check-choice-limit.mjs && node scripts/check-assertion-strength.mjs && node scripts/check-derivative-leftovers.mjs . && node scripts/check-trial-snapshot.mjs . --if-present && node scripts/check-primer-links.mjs && node scripts/check-agent-pane-contract.mjs . && node scripts/check-data-dir.mjs . && node scripts/check-trial-chain.mjs . && node scripts/check-trial-matching.mjs . && node scripts/check-patient-create.mjs . && node scripts/check-schema-words.mjs . && node scripts/check-placeholder-free.mjs . && node scripts/check-wording.mjs . && node scripts/check-ui-parity.mjs && node scripts/check-route-prefix.mjs && node --disable-warning=ExperimentalWarning --test --test-concurrency=1 test/*.test.mjs",
     "check:version-literal": "node scripts/check-version-literal.mjs",
     "check:host": "node scripts/check-host-contract.mjs",
     "check:static-refs": "node scripts/check-static-refs.mjs",

@@ -1,0 +1,39 @@
+{
+  "slug": "gangliosidosis",
+  "snapshotDate": "2026-11-26",
+  "recordCount": 39,
+  "chinaSiteCount": 1,
+  "sourceStatuses": [
+    {
+      "id": "ctgov-gm",
+      "query": "Gangliosidosis",
+      "totalCount": 51,
+      "fetched": 40,
+      "kept": 32
+    },
+    {
+      "id": "ctgov-ts",
+      "query": "Tay-Sachs Disease",
+      "totalCount": 39,
+      "fetched": 39,
+      "kept": 7
+    },
+    {
+      "id": "ctgov-sh",
+      "query": "Sandhoff Disease",
+      "totalCount": 27,
+      "fetched": 27,
+      "kept": 0
+    }
+  ],
+  "files": {
+    "jsonl": {
+      "path": "research/gangliosidosis/trials.jsonl",
+      "sha256": "40bcc30c42d5393077a667d4f8a0d6749066b2e1571b5d88fd6f7f39873de4a8"
+    },
+    "sqlite": {
+      "path": "research/gangliosidosis/trials.sqlite",
+      "sha256": "8f1cd70fe9c6d26e921f216a56acda9553de73f14a84982762a5b0c509170dcf"
+    }
+  }
+}

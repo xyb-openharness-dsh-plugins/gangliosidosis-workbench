@@ -1,0 +1,1167 @@
+{
+  "snapshotDate": "2026-11-26",
+  "total": 39,
+  "records": [
+    {
+      "nctId": "NCT04041102",
+      "title": "Natural History Study of Infantile and Juvenile GM1 Gangliosidosis (GM1) Patients",
+      "fullTitle": "Natural History Study of Infantile and Juvenile GM1 Gangliosidosis (GM1) Patients",
+      "conditions": [
+        "GM1 Gangliosidosis"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT04041102",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT02030015",
+      "title": "Synergistic Enteral Regimen for Treatment of the Gangliosidoses",
+      "fullTitle": "Synergistic Enteral Regimen for Treatment of the Gangliosidoses (Syner-G)",
+      "conditions": [
+        "GM1 Gangliosidoses",
+        "GM2 Gangliosidoses",
+        "Tay-Sachs Disease",
+        "Sandhoff Disease"
+      ],
+      "interventions": [
+        "miglustat",
+        "Ketogenic Diet"
+      ],
+      "phases": [
+        "PHASE4"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "TERMINATED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT02030015",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT03952637",
+      "title": "A Phase 1/2 Study of Intravenous Gene Transfer With an AAV9 Vector Expressing Human Beta-galactosidase in Type I and Type II GM1 Gangliosidosis",
+      "fullTitle": "A Phase 1/2 Study of Intravenous Gene Transfer With an AAV9 Vector Expressing Human Beta-galactosidase in Type I and Type II GM1 Gangliosidosis",
+      "conditions": [
+        "Lysosomal Diseases",
+        "Gangliosidosis",
+        "GM1"
+      ],
+      "interventions": [
+        "AAV9-GLB1",
+        "Abdominal ultrasound",
+        "Rituximab",
+        "Sirolimus",
+        "Methylprednisolone",
+        "Prednisone",
+        "Audiology assessment with ABR",
+        "Bone density scan (DEXA)",
+        "Electrocardiogram (EKG)",
+        "Echocardiogram",
+        "Electroencephalogram (EEG) awake and extended overnight",
+        "Laboratory tests",
+        "Lumbar puncture",
+        "Brain MRI/MRS/fMRI",
+        "Neurocognitive testing",
+        "Neurology exam",
+        "PICC or other Central line placement",
+        "Skeletal survey",
+        "Skin biopsy",
+        "Speech and modified barium swallow study",
+        "Ophthalmology exam"
+      ],
+      "phases": [
+        "PHASE1",
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT03952637",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT00672022",
+      "title": "Pharmacokinetics, Safety and Tolerability of Zavesca (Miglustat) in Patients With Infantile Onset Gangliosidosis: Single and Steady State Oral Doses",
+      "fullTitle": "Pharmacokinetics, Safety and Tolerability of Zavesca (Miglustat) in Patients With Infantile Onset GM2 Gangliosidosis: Single and Steady State Oral Doses",
+      "conditions": [
+        "GM2 Gangliosidoses",
+        "Tay-Sachs",
+        "Sandhoff Disease"
+      ],
+      "interventions": [
+        "Zavesca (Miglustat)"
+      ],
+      "phases": [
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT00672022",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT07740512",
+      "title": "Safety, Tolerability, Pharmacokinetics, and Preliminary Efficacy of PLX-200 in Pediatric Patients (Master Protocol)",
+      "fullTitle": "An Open-Label, Multicenter, Phase 2 Study to Evaluate Safety, Tolerability, Pharmacokinetics, and Preliminary Efficacy of PLX-200 in Pediatric Patients With Lysosomal Storage Disorders (SOTERIA)",
+      "conditions": [
+        "Lysosomal Storage Disorders",
+        "Sandhoff Disease",
+        "Krabbe Disease",
+        "CLN2",
+        "CLN3"
+      ],
+      "interventions": [
+        "PLX-200"
+      ],
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "NOT_YET_RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT07740512",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT02254863",
+      "title": "UCB Transplant of Inherited Metabolic Diseases With Administration of Intrathecal UCB Derived Oligodendrocyte-Like Cells",
+      "fullTitle": "Augmentation of Umbilical Cord Blood Transplantation for Inherited Metabolic Diseases With Intrathecal Administration of Human Umbilical Cord Blood-Derived Oligodendrocyte-Like Cells",
+      "conditions": [
+        "Adrenoleukodystrophy",
+        "Batten Disease",
+        "Mucopolysaccharidosis II",
+        "Leukodystrophy, Globoid Cell",
+        "Leukodystrophy, Metachromatic",
+        "Neimann Pick Disease",
+        "Pelizaeus-Merzbacher Disease",
+        "Sandhoff Disease",
+        "Tay-Sachs Disease",
+        "Brain Diseases, Metabolic, Inborn",
+        "Alpha-Mannosidosis",
+        "Sanfilippo Mucopolysaccharidoses"
+      ],
+      "interventions": [
+        "DUOC-01"
+      ],
+      "phases": [
+        "PHASE1"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT02254863",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT04624789",
+      "title": "Registry Gangliosidoses",
+      "fullTitle": "Eight At One Stroke: Attention Gangliosidoses A Registry Study for Patients With Gangliosidoses",
+      "conditions": [
+        "Gangliosidoses",
+        "GM1 Gangliosidosis",
+        "Morquio B Disease",
+        "Sialidosis",
+        "Galactosialidosis",
+        "Gm2-Gangliosidosis, Variant B1",
+        "Tay-Sachs Disease",
+        "Sandhoff Disease",
+        "GM2 Activator Deficiency"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "UNKNOWN",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT04624789",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT05109793",
+      "title": "GM1 and GM2 Gangliosidosis PROspective Neurological Disease TrajectOry Study (PRONTO)",
+      "fullTitle": "Prospective Longitudinal Study of Neurological Disease Trajectory in Children Living With Late-Infantile or Juvenile Onset of GM1 or GM2 Gangliosidosis",
+      "conditions": [
+        "GM1 Gangliosidosis",
+        "Sandhoff Disease",
+        "Tay-Sachs Disease"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT05109793",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT07445490",
+      "title": "Translational Potential of ex Vivo Gene Therapy in GM2 Gangliosidosis",
+      "fullTitle": "Translational Potential of ex Vivo Gene Therapy in GM2 Gangliosidosis",
+      "conditions": [
+        "Tay-Sachs Disease Ganglioside",
+        "Sandhoff Disease Ganglioside"
+      ],
+      "interventions": [
+        "blood sample"
+      ],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "NOT_YET_RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT07445490",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT00176904",
+      "title": "Stem Cell Transplant for Inborn Errors of Metabolism",
+      "fullTitle": "Treatment of Lysosomal and Peroxisomal Inborn Errors of Metabolism by Bone Marrow Transplantation",
+      "conditions": [
+        "Adrenoleukodystrophy",
+        "Metachromatic Leukodystrophy",
+        "Globoid Cell Leukodystrophy",
+        "Gaucher's Disease",
+        "Fucosidosis",
+        "Wolman Disease",
+        "Niemann-Pick Disease",
+        "Batten Disease",
+        "GM1 Gangliosidosis",
+        "Tay Sachs Disease",
+        "Sandhoff Disease"
+      ],
+      "interventions": [
+        "Stem Cell Transplant",
+        "Busulfan, Cyclophosphamide, Antithymocyte Globulin"
+      ],
+      "phases": [
+        "PHASE2",
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT00176904",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT04320329",
+      "title": "Natural History of Morquio B and Late-Onset of GM1 Gangliosidosis",
+      "fullTitle": "Natural History of Morquio B and Late-Onset GM1 Gangliosidosis",
+      "conditions": [
+        "Morquio B Disease",
+        "GM1 Gangliosidosis Type III"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "UNKNOWN",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT04320329",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT04713475",
+      "title": "Study of Safety, Tolerability and Efficacy of PBGM01 in Pediatric Participants With GM1 Gangliosidosis",
+      "fullTitle": "Phase 1/2 Open-Label, Multicenter Study to Assess the Safety, Tolerability and Efficacy of a Single Dose of PBGM01 Delivered Into the Cisterna Magna of Pediatric Type 1 (Early Onset) and Type 2a (Late Onset) Infantile GM1 Gangliosidosis",
+      "conditions": [
+        "GM1 Gangliosidosis",
+        "GM1 Gangliosidosis, Type I",
+        "GM1 Gangliosidosis, Type 2",
+        "Beta-Galactosidase-1 (GLB1) Deficiency"
+      ],
+      "interventions": [
+        "PBGM01"
+      ],
+      "phases": [
+        "PHASE1",
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "ACTIVE_NOT_RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT04713475",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT06539169",
+      "title": "FLOWER: Following Longitudinal Outcomes With Epidemiology for Rare Diseases",
+      "fullTitle": "FLOWER: Following Longitudinal Outcomes With Epidemiology for Rare Diseases",
+      "conditions": [
+        "Alpha-Thalassemia",
+        "Beta-Thalassemia",
+        "Amyloidosis",
+        "Amyotrophic Lateral Sclerosis",
+        "Creutzfeld-Jakob Disease",
+        "Cystic Fibrosis",
+        "Duchenne Muscular Dystrophy",
+        "Early-Onset Alzheimer Disease",
+        "Ehlers-Danlos Syndrome",
+        "Huntington Disease",
+        "Gaucher Disease",
+        "GM1 Gangliosidosis",
+        "Myasthenia Gravis",
+        "Pompe Disease",
+        "Sickle Cell Disease",
+        "Transthyretin Amyloid Cardiomyopathy",
+        "Rare Diseases"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "UNKNOWN",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT06539169",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT04798235",
+      "title": "First-in-Human Study of TSHA-101 Gene Therapy for Treatment of Infantile Onset GM2 Gangliosidosis",
+      "fullTitle": "Phase 1/2, Open-Label Clinical Study to Evaluate the Safety and Efficacy of Intrathecal TSHA-101 Gene Therapy for Treatment of Infantile Onset GM2 Gangliosidosis",
+      "conditions": [
+        "Infantile GM2 Gangliosidosis (Disorder)"
+      ],
+      "interventions": [
+        "TSHA-101"
+      ],
+      "phases": [
+        "PHASE1",
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "ACTIVE_NOT_RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT04798235",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT07399704",
+      "title": "A Study to Evaluate the Safety and Efficacy of Nizubaglustat (AZ-3102) in Patients With GM2 Gangliosidosis or Niemann-Pick Type C Disease",
+      "fullTitle": "Open-label Study to Evaluate the Long-term Safety, Tolerability, Pharmacokinetics and Efficacy of Nizubaglustat (AZ-3102) in Patients With GM2 Gangliosidosis or Niemann-Pick Type C Disease, With or Without Previous Administration of Miglustat",
+      "conditions": [
+        "GM2 Gangliosidosis",
+        "Niemann-Pick Type C Disease"
+      ],
+      "interventions": [
+        "AZ-3102"
+      ],
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "ACTIVE_NOT_RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT07399704",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT07054515",
+      "title": "A Study to Evaluate the Safety and Efficacy of Oral Nizubaglustat (AZ-3102) in Late-infantile and Juvenile Forms of Niemann-Pick Type C Disease, GM1 Gangliosidosis or GM2 Gangliosidosis",
+      "fullTitle": "18-month Double-blind, Randomized, Placebo-controlled, Multicenter, Phase 3 Study to Evaluate the Safety and Efficacy of Oral Nizubaglustat (AZ-3102) in Late-infantile and Juvenile Forms of Niemann-Pick Type C Disease and in Late-infantile and Juvenile-onset Forms of GM1 Gangliosidosis or GM2 Gangliosidosis",
+      "conditions": [
+        "Niemann-Pick Type C Disease",
+        "GM1 Gangliosidosis",
+        "GM2 Gangliosidosis"
+      ],
+      "interventions": [
+        "AZ-3102",
+        "Placebo"
+      ],
+      "phases": [
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT07054515",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT02851862",
+      "title": "A Natural History of Late Onset Tay-Sachs Disease",
+      "fullTitle": "A Natural History of Late Onset Tay-Sachs Disease: MGH Site",
+      "conditions": [
+        "GM2 Gangliosidosis"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT02851862",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT06614569",
+      "title": "Long-Term Follow-Up of Subjects Treated With AXO-AAV-GM2 for Tay-Sachs or Sandhoff Disease",
+      "fullTitle": "Long-Term Follow-Up of A Two-Stage Dose-Escalation Study to Evaluate the Safety and Efficacy of Bilateral Intraparenchymal Thalamic and Intracisternal/Intrathecal Admin of AXO-AAV-GM2 in Tay-Sachs or Sandhoff Disease",
+      "conditions": [
+        "GM2 Gangliosidosis",
+        "Tay Sachs Disease",
+        "Sandhoff Disease"
+      ],
+      "interventions": [
+        "AXO-AAV-GM2"
+      ],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "ACTIVE_NOT_RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT06614569",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT04669535",
+      "title": "A Dose-escalation and Safety & Efficacy Study of AXO-AAV-GM2 in Tay-Sachs or Sandhoff Disease",
+      "fullTitle": "A Two-Stage, Dose-Escalation and Safety & Efficacy Study of Bilateral Intraparenchymal Thalamic and Intracisternal/Intrathecal Administration of AXO-AAV-GM2 in Tay-Sachs or Sandhoff Disease",
+      "conditions": [
+        "Tay-Sachs Disease",
+        "Sandhoff Disease"
+      ],
+      "interventions": [
+        "AXO-AAV-GM2 Starting Dose",
+        "AXO-AAV-GM2 Low Dose",
+        "AXO-AAV-GM2 Middle Dose",
+        "AXO-AAV-GM2 High Dose"
+      ],
+      "phases": [
+        "PHASE1"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "TERMINATED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT04669535",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT02699190",
+      "title": "LeukoSEQ: Whole Genome Sequencing as a First-Line Diagnostic Tool for Leukodystrophies",
+      "fullTitle": "LeukoSEQ: Whole Genome Sequencing as a First-Line Diagnostic Tool for Leukodystrophies",
+      "conditions": [
+        "Leukodystrophy",
+        "White Matter Disease",
+        "4H Syndrome",
+        "Adrenoleukodystrophy",
+        "AMN",
+        "ALD",
+        "ALD (Adrenoleukodystrophy)",
+        "X-linked Adrenoleukodystrophy",
+        "X-ALD",
+        "Adrenomyeloneuropathy",
+        "Aicardi Goutieres Syndrome",
+        "AGS",
+        "Alexander Disease",
+        "Alexanders Leukodystrophy",
+        "AxD",
+        "ADLD",
+        "Canavan Disease",
+        "CTX",
+        "Cerebrotendinous Xanthomatoses",
+        "Krabbe Disease",
+        "GALC Deficiency",
+        "Globoid Leukodystrophy",
+        "TUBB4A-Related Leukodystrophy",
+        "H-ABC - Hypomyelination, Atrophy of Basal Ganglia and Cerebellum",
+        "HBSL",
+        "HBSL - Hypomyelination, Brain Stem, Spinal Cord, Leg Spasticity",
+        "LBSL",
+        "Leukoencephalopathy With Brain Stem and Spinal Cord Involvement and High Lactate Syndrome (Disorder)",
+        "Leukoencephalopathy With Brainstem and Spinal Cord Involvement and Lactate Elevation",
+        "ALSP",
+        "CSF1R Gene Mutation",
+        "HCC - Hypomyelination and Congenital Cataract",
+        "MLC1",
+        "Megalencephalic Leukoencephalopathy With Subcortical Cysts 1",
+        "MLD",
+        "Metachromatic Leukodystrophy",
+        "PMD",
+        "Pelizaeus-Merzbacher Disease",
+        "PLP1 Null Syndrome",
+        "PLP1 Gene Duplication &#X7C; Blood or Tissue &#X7C; Mutations",
+        "Pelizaeus-Merzbacher-Like Disease, 1",
+        "Peroxisomal Biogenesis Disorder",
+        "Zellweger Syndrome",
+        "Refsum Disease",
+        "Salla Disease",
+        "Sialic Storage Disease",
+        "Sjögren",
+        "Sjogren-Larsson Syndrome",
+        "Van Der Knapp Disease",
+        "Vanishing White Matter Disease",
+        "Charcot-Marie-Tooth",
+        "CMT",
+        "Mct8 (Slc16A2)-Specific Thyroid Hormone Cell Transporter Deficiency",
+        "Allan-Herndon-Dudley Syndrome",
+        "Cadasil",
+        "Cockayne Syndrome",
+        "Multiple Sulfatase Deficiency",
+        "Gangliosidoses",
+        "GM2 Gangliosidosis",
+        "BPAN",
+        "Labrune Syndrome",
+        "LCC",
+        "Mucopolysaccharidoses",
+        "TBCK-Related Intellectual Disability Syndrome"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT02699190",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT03047369",
+      "title": "The Myelin Disorders Biorepository Project",
+      "fullTitle": "The Myelin Disorders Biorepository Project and Global Leukodystrophy Initiative Clinical Trials Network",
+      "conditions": [
+        "Leukodystrophy",
+        "White Matter Disease",
+        "Leukoencephalopathies",
+        "4H Syndrome",
+        "Adrenoleukodystrophy",
+        "AMN",
+        "ALD",
+        "ALD Gene Mutation",
+        "ALD (Adrenoleukodystrophy)",
+        "X-linked Adrenoleukodystrophy",
+        "X-ALD",
+        "Adrenomyeloneuropathy",
+        "Aicardi Goutieres Syndrome",
+        "AGS",
+        "Alexander Disease",
+        "Alexanders Leukodystrophy",
+        "AxD",
+        "ADLD",
+        "Canavan Disease",
+        "CTX",
+        "Cerebrotendinous Xanthomatoses",
+        "Krabbe Disease",
+        "GALC Deficiency",
+        "Globoid Leukodystrophy",
+        "TUBB4A-Related Leukodystrophy",
+        "H-ABC - Hypomyelination, Atrophy of Basal Ganglia and Cerebellum",
+        "HBSL",
+        "HBSL - Hypomyelination, Brain Stem, Spinal Cord, Leg Spasticity",
+        "LBSL",
+        "Leukoencephalopathy With Brain Stem and Spinal Cord Involvement and High Lactate Syndrome (Disorder)",
+        "Leukoencephalopathy With Brainstem and Spinal Cord Involvement and Lactate Elevation",
+        "ALSP",
+        "CSF1R Gene Mutation",
+        "HCC - Hypomyelination and Congenital Cataract",
+        "MLC1",
+        "Megalencephalic Leukoencephalopathy With Subcortical Cysts",
+        "MLD",
+        "Metachromatic Leukodystrophy",
+        "PMD",
+        "Pelizaeus-Merzbacher Disease",
+        "PLP1 Null Syndrome",
+        "PLP1 Gene Duplication &#X7C; Blood or Tissue &#X7C; Mutations",
+        "Pelizaeus Merzbacher Like Disease",
+        "Peroxisomal Biogenesis Disorder",
+        "Zellweger Syndrome",
+        "Refsum Disease",
+        "Salla Disease",
+        "Sialic Storage Disease",
+        "Sjögren",
+        "Sjogren-Larsson Syndrome",
+        "Van Der Knapp Disease",
+        "Vanishing White Matter Disease",
+        "Charcot-Marie-Tooth",
+        "CMT",
+        "Mct8 (Slc16A2)-Specific Thyroid Hormone Cell Transporter Deficiency",
+        "Allan-Herndon-Dudley Syndrome",
+        "Cadasil",
+        "Cockayne Syndrome",
+        "Multiple Sulfatase Deficiency",
+        "Gangliosidoses",
+        "GM2 Gangliosidosis",
+        "BPAN",
+        "Labrune Syndrome",
+        "LCC",
+        "Mucopolysaccharidoses",
+        "TBCK-Related Intellectual Disability Syndrome"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT03047369",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT03333200",
+      "title": "Longitudinal Study of Neurodegenerative Disorders",
+      "fullTitle": "Longitudinal Study of Neurodegenerative Disorders",
+      "conditions": [
+        "MLD",
+        "Krabbe Disease",
+        "ALD",
+        "MPS I",
+        "MPS II",
+        "MPS III",
+        "Vanishing White Matter Disease",
+        "GM3 Gangliosidosis",
+        "PKAN",
+        "Tay-Sachs Disease",
+        "NP Deficiency",
+        "Osteopetrosis",
+        "Alpha-Mannosidosis",
+        "Sandhoff Disease",
+        "Niemann-Pick Diseases",
+        "MPS IV",
+        "Gaucher Disease",
+        "GAN",
+        "GM1 Gangliosidoses",
+        "Morquio Disease",
+        "S-Adenosylhomocysteine Hydrolase Deficiency",
+        "Batten Disease",
+        "Pelizaeus-Merzbacher Disease",
+        "Leukodystrophy",
+        "Lysosomal Storage Diseases",
+        "Purine Nucleoside Phosphorylase Deficiency",
+        "Multiple Sulfatase Deficiency Disease"
+      ],
+      "interventions": [
+        "Palliative Care",
+        "Hematopoetic Stem Cell Transplantation"
+      ],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT03333200",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT05758922",
+      "title": "Phase 2 Study Evaluating the Safety, Tolerability, Pharmacokinetics and Pharmacodynamics of Oral AZ-3102 in Patients With GM2 Gangliosidosis or Niemann-Pick Type C Disease",
+      "fullTitle": "Randomized, Double Blind, Placebo Controlled, Multicenter, 12 Weeks Phase 2 Study to Evaluate the Safety, Tolerability, Pharmacokinetics and Pharmacodynamics of Oral AZ-3102 in Patients With GM2 Gangliosidosis or Niemann-Pick Type C Disease",
+      "conditions": [
+        "GM2 Gangliosidosis",
+        "Niemann-Pick Disease, Type C"
+      ],
+      "interventions": [
+        "AZ-3102 (Dose 1)",
+        "Placebo",
+        "AZ-3102 (Dose 2)"
+      ],
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT05758922",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT00418847",
+      "title": "Pharmacokinetics and Tolerability of Zavesca® (Miglustat) In Patients With Juvenile GM2 Gangliosidosis",
+      "fullTitle": "Pharmacokinetics and Tolerability of Zavesca® (Miglustat) In Patients With Juvenile GM2 Gangliosidosis: Single and Multiple Oral Doses",
+      "conditions": [
+        "Gangliosidoses GM2"
+      ],
+      "interventions": [
+        "miglustat"
+      ],
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT00418847",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT00383448",
+      "title": "HSCT for High Risk Inherited Inborn Errors",
+      "fullTitle": "Treatment of High Risk, Inherited Lysosomal And Peroxisomal Disorders by Reduced Intensity Hematopoietic Stem Cell Transplantation",
+      "conditions": [
+        "Adrenoleukodystrophy",
+        "Metachromatic Leukodystrophy",
+        "Globoid Cell Leukodystrophy",
+        "Tay Sachs Disease",
+        "Sandhoffs Disease",
+        "Wolman Disease",
+        "I-Cell Disease",
+        "Sanfilippo Syndrome",
+        "GM1 Gangliosidosis"
+      ],
+      "interventions": [
+        "Clofarabine",
+        "Total body Irradiation",
+        "Melphalan",
+        "Hematopoietic Stem Cell Transplantation",
+        "Alemtuzumab",
+        "mycophenylate mofetil",
+        "Cyclosporine A",
+        "Hydroxyurea"
+      ],
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT00383448",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT07885917",
+      "title": "Long-Term Safety and Tolerability of Nizubaglustat in Participants With Rare Lysosomal Disorders",
+      "fullTitle": "An Open-label, Roll-over Trial to Evaluate the Long-term Safety and Tolerability of Nizubaglustat (AZ-3102) in Participants With Rare Lysosomal Disorders Who Have Participated in Previous Nizubaglustat Trials and Wish to Continue Nizubaglustat Treatment",
+      "conditions": [
+        "Niemann-Pick Disease Type C",
+        "GM2 Gangliosidosis",
+        "GM1 Gangliosidosis",
+        "Gaucher Disease Type 3"
+      ],
+      "interventions": [
+        "AZ-3102"
+      ],
+      "phases": [
+        "PHASE2",
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "NOT_YET_RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT07885917",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT02298647",
+      "title": "Biomarker for Gangliosidosis: BioGM1/BioGM2 (BioGM1/GM2)",
+      "fullTitle": "Biomarker for Gangliosidosis: BioGM1 / BioGM2 AN INTERNATIONAL, MULTICENTER, EPIDEMIOLOGICAL PROTOCOL",
+      "conditions": [
+        "Hepato-splenomegaly",
+        "Dysostosis Multiplex",
+        "Seizures",
+        "Mental Retardation"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "WITHDRAWN",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT02298647",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT04395339",
+      "title": "GM1 Prophylaxis for WBRT Related Cognitive Dysfunction",
+      "fullTitle": "Ganglioside-Monosialic Acid Prophylaxis for Cognitive Dysfunction Related to Whole Brain Radiotherapy in Breast Cancer Patients With Brain Metastases ，a Multi-center，Randomized，Single Blind，Phase III Clinical Trail",
+      "conditions": [
+        "Brain Metastases",
+        "Radiotherapy Side Effect",
+        "Cognitive Impairment",
+        "Gangliosidosis, GM1",
+        "Breast Cancer"
+      ],
+      "interventions": [
+        "Monosialotetrahexosyl ganglioside (GM1)",
+        "Control"
+      ],
+      "phases": [
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "TERMINATED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": true,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT04395339",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT04273269",
+      "title": "A Safety and Efficacy Study of LYS-GM101 Gene Therapy in Patients With GM1 Gangliosidosis",
+      "fullTitle": "An Open-Label Adaptive-Design Study of Intracisternal Adenoassociated Viral Vector Serotype rh.10 Carrying the Human β-Galactosidase cDNA for Treatment of GM1 Gangliosidosis",
+      "conditions": [
+        "GM1 Gangliosidosis"
+      ],
+      "interventions": [
+        "LYS-GM101"
+      ],
+      "phases": [
+        "PHASE1",
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "TERMINATED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT04273269",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT04470713",
+      "title": "Natural History Study for Pediatric Patients With Early Onset of Either GM1 Gangliosidosis, GM2 Gangliosidoses, or Gaucher Disease Type 2",
+      "fullTitle": "Natural History Study for Pediatric Patients With Early Onset of Either GM1 Gangliosidosis, GM2 Gangliosidoses, or Gaucher Disease Type 2",
+      "conditions": [
+        "GM1 Gangliosidosis",
+        "GM2 Gangliosidosis",
+        "Gaucher Disease, Type 2",
+        "Tay-Sachs Disease",
+        "AB Variant Gangliosidosis GM2",
+        "Sandhoff Disease"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT04470713",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT03759665",
+      "title": "N-Acetyl-L-Leucine for GM2 Gangliosidosis (Tay-Sachs and Sandhoff Disease)",
+      "fullTitle": "Effects of N-Acetyl-L-Leucine on GM2 Gangliosidosis (Tay-Sachs and Sandhoff Disease): A Multinational, Multicenter, Open-label, Rater-blinded Phase II Study",
+      "conditions": [
+        "GM2 Gangliosidosis",
+        "Tay-Sachs Disease",
+        "Sandhoff Disease"
+      ],
+      "interventions": [
+        "IB1001"
+      ],
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT03759665",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT01102686",
+      "title": "Pyrimethamine as a Treatment for Late-Onset GM2-gangliosidosis (Tay-Sachs and Sandhoff Disease)",
+      "fullTitle": "Proposed Investigator-Initiated Clinical Trial of Pyrimethamine as a Treatment for Late-Onset GM2-gangliosidosis (Tay-Sachs and Sandhoff Disease)",
+      "conditions": [
+        "Gangliosidoses, GM2",
+        "Sandhoff Disease",
+        "Tay-Sachs Disease"
+      ],
+      "interventions": [
+        "Pyrimethamine",
+        "Leucovorin"
+      ],
+      "phases": [
+        "PHASE1",
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT01102686",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT00679744",
+      "title": "A Phase I Study of Pyrimethamine in Patients With GM2 Gangliosidosis",
+      "fullTitle": "A Dose-Escalated, Double-Blind, Placebo-Controlled, Randomized Phase I Clinical Trial of Pyrimethamine in Patients Affected With Chronic GM2 Gangliosidosis (Tay-Sachs or Sandhoff Variants)",
+      "conditions": [
+        "G(M2) Ganglioside",
+        "Tay-Sachs Disease Ganglioside",
+        "Sandhoff Disease Ganglioside"
+      ],
+      "interventions": [
+        "Pyrimethamine"
+      ],
+      "phases": [
+        "PHASE1"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "WITHDRAWN",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT00679744",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT01372228",
+      "title": "Phase I/II Pilot Study of Mixed Chimerism to Treat Inherited Metabolic Disorders",
+      "fullTitle": "Phase I/II Pilot Study of Mixed Chimerism to Treat Inherited Metabolic Disorders",
+      "conditions": [
+        "Hurler Syndrome (MPS I)",
+        "Hurler-Scheie Syndrome",
+        "Hunter Syndrome (MPS II)",
+        "Sanfilippo Syndrome (MPS III)",
+        "Krabbe Disease (Globoid Leukodystrophy)",
+        "Metachromatic Leukodystrophy (MLD)",
+        "Adrenoleukodystrophy (ALD and AMN)",
+        "Sandhoff Disease",
+        "Tay Sachs Disease",
+        "Pelizaeus Merzbacher (PMD)",
+        "Niemann-Pick Disease",
+        "Alpha-mannosidosis"
+      ],
+      "interventions": [
+        "hematopoietic stem cell infusion"
+      ],
+      "phases": [
+        "PHASE1",
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "TERMINATED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT01372228",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT00668187",
+      "title": "A Natural History Study of the Gangliosidoses",
+      "fullTitle": "A Natural History Study of the Gangliosidoses",
+      "conditions": [
+        "Tay-Sachs Disease",
+        "Sandhoff Disease",
+        "Late Onset Tay-Sachs Disease",
+        "GM1 Gangliosidosis",
+        "GM2 Gangliosidosis"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT00668187",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT00006057",
+      "title": "Diagnostic and Screening Study of Genetic Disorders",
+      "fullTitle": "Diagnostic and Screening Study of Genetic Disorders",
+      "conditions": [
+        "Tay-Sachs Disease",
+        "Porphyria, Erythropoietic",
+        "Leukodystrophy, Globoid Cell",
+        "Metabolism, Inborn Errors"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT00006057",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT03822013",
+      "title": "Effects of Miglustat Therapy on Infantile Type of Sandhoff and Taysachs Diseases (EMTISTD)",
+      "fullTitle": "Survey of Miglustat Therapeutic Effects on Neurological and Systemic Symptoms of Infantile Type of Sandhoff and Taysachs Diseases",
+      "conditions": [
+        "GM2 Gangliosidosis",
+        "Supportive Care"
+      ],
+      "interventions": [
+        "Miglustat"
+      ],
+      "phases": [
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "TERMINATED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT03822013",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT07082543",
+      "title": "A Study to Evaluate the Safety and Efficacy of Oral Nizubaglustat (AZ-3102) in Late-infantile and Juvenile Forms of GM1 Gangliosidosis or GM2 Gangliosidosis",
+      "fullTitle": "18-month Double-blind, Randomized, Placebo-controlled, Multicenter, Phase 3 Study to Evaluate the Safety and Efficacy of Oral Nizubaglustat (AZ-3102) in Late-infantile and Juvenile Forms of Niemann-Pick Type C Disease and in Late-infantile and Juvenile-onset Forms of GM1 Gangliosidosis or GM2 Gangliosidosis",
+      "conditions": [
+        "Gangliosidoses, GM2",
+        "Gangliosidosis, GM1"
+      ],
+      "interventions": [
+        "AZ-3102",
+        "Placebo"
+      ],
+      "phases": [
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "ACTIVE_NOT_RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT07082543",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    },
+    {
+      "nctId": "NCT01869270",
+      "title": "Gene Therapy for Tay-Sachs Disease",
+      "fullTitle": "Gene Therapy for Tay-Sachs Disease (Phase 1: Natural History Data Gather)",
+      "conditions": [
+        "Tay Sachs Disease",
+        "Sandhoff Disease",
+        "Late Onset Tay Sachs Disease"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT01869270",
+      "snapshotDate": "2026-11-26",
+      "isGanglioSpecific": true
+    }
+  ]
+}
